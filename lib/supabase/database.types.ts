@@ -34,6 +34,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      attendance: {
+        Row: {
+          att_date: string
+          check_in: string | null
+          check_out: string | null
+          created_at: string
+          employee_id: string
+          id: string
+          marked_by: string
+          note: string | null
+          overtime_hours: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          att_date: string
+          check_in?: string | null
+          check_out?: string | null
+          created_at?: string
+          employee_id: string
+          id?: string
+          marked_by: string
+          note?: string | null
+          overtime_hours?: number
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          att_date?: string
+          check_in?: string | null
+          check_out?: string | null
+          created_at?: string
+          employee_id?: string
+          id?: string
+          marked_by?: string
+          note?: string | null
+          overtime_hours?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_marked_by_fkey"
+            columns: ["marked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
