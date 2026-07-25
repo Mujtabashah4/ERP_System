@@ -1,0 +1,143 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { formatPkr } from "@/lib/format";
+import { formatPeriodLabel, shiftPeriod, type LedgerView } from "@/lib/ledger-period";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LedgerEntryForm } from "@/components/ledger/ledger-entry-form";
+import { LedgerEntriesList, type LedgerEntryRow } from "@/components/ledger/ledger-entries-list";
+
+type Category = {
+  id: string;
+  name: string;
+  name_ur: string | null;
+  kind: string;
+  color: string;
+  usageRank: number;
+};
+
+export function LedgerPageClient({
+  view,
+  referenceDate,
+  categories,
+  amountTypoThreshold,
+  entries,
+  canWrite,
+  canVoid,
+}: {
+  view: LedgerView;
+  referenceDate: string;
+  categories: Category[];
+  amountTypoThreshold: number;
+  entries: LedgerEntryRow[];
+  canWrite: boolean;
+  canVoid: boolean;
+}) {
+  const router = useRouter();
+  const [addOpen, setAddOpen] = useState(false);
+
+  const totals = useMemo(() => {
+    let income = 0;
+    let expense = 0;
+    for (const e of entries) {
+      if (e.is_voided) continue;
+      if (e.kind === "income") income += e.amount;
+      else expense += e.amount;
+    }
+    return { income, expense, net: income - expense };
+  }, [entries]);
+
+  function goTo(nextView: LedgerView, date: string) {
+    router.push(`/ledger?view=${nextView}&date=${date}`);
+  }
+
+  return (
+    <div className="flex flex-col gap-6 p-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="font-display text-4xl text-primary">Ledger</h1>
+          <p className="text-muted-foreground">Everything the business spends and earns, one place.</p>
+        </div>
+        {canWrite ? (
+          <Dialog open={addOpen} onOpenChange={setAddOpen}>
+            <Button onClick={() => setAddOpen(true)} className="h-11">
+              <Plus className="size-4" />
+              Add Entry
+            </Button>
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>Add ledger entry</DialogTitle>
+              </DialogHeader>
+              <LedgerEntryForm
+                categories={categories}
+                amountTypoThreshold={amountTypoThreshold}
+                onSaved={() => router.refresh()}
+              />
+            </DialogContent>
+          </Dialog>
+        ) : null}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs value={view} onValueChange={(v) => goTo(v as LedgerView, referenceDate)}>
+          <TabsList>
+            <TabsTrigger value="day">Day</TabsTrigger>
+            <TabsTrigger value="week">Week</TabsTrigger>
+            <TabsTrigger value="month">Month</TabsTrigger>
+            <TabsTrigger value="year">Year</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => goTo(view, shiftPeriod(view, referenceDate, -1))}
+          >
+            <ChevronLeft className="size-4" />
+          </Button>
+          <span className="min-w-40 text-center text-sm font-medium">
+            {formatPeriodLabel(view, referenceDate)}
+          </span>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => goTo(view, shiftPeriod(view, referenceDate, 1))}
+          >
+            <ChevronRight className="size-4" />
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Card>
+          <CardContent className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-muted-foreground">Total in</span>
+            <span className="text-2xl font-semibold text-income">{formatPkr(totals.income)}</span>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-muted-foreground">Total out</span>
+            <span className="text-2xl font-semibold text-expense">{formatPkr(totals.expense)}</span>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-muted-foreground">Net</span>
+            <span className={`text-2xl font-semibold ${totals.net >= 0 ? "text-income" : "text-expense"}`}>
+              {formatPkr(totals.net)}
+            </span>
+          </CardContent>
+        </Card>
+      </div>
+
+      <LedgerEntriesList entries={entries} view={view} canVoid={canVoid} />
+    </div>
+  );
+}
