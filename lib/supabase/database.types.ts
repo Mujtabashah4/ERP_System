@@ -260,6 +260,91 @@ export type Database = {
         }
         Relationships: []
       }
+      ledger_entries: {
+        Row: {
+          amount: number
+          attachment_url: string | null
+          category_id: string
+          created_at: string
+          description: string | null
+          entered_by: string
+          entry_date: string
+          id: string
+          is_voided: boolean
+          kind: string
+          party: string | null
+          payment_method: string
+          reference_no: string | null
+          source: string
+          source_id: string | null
+          updated_at: string
+          void_reason: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          amount: number
+          attachment_url?: string | null
+          category_id: string
+          created_at?: string
+          description?: string | null
+          entered_by: string
+          entry_date: string
+          id?: string
+          is_voided?: boolean
+          kind: string
+          party?: string | null
+          payment_method?: string
+          reference_no?: string | null
+          source?: string
+          source_id?: string | null
+          updated_at?: string
+          void_reason?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          attachment_url?: string | null
+          category_id?: string
+          created_at?: string
+          description?: string | null
+          entered_by?: string
+          entry_date?: string
+          id?: string
+          is_voided?: boolean
+          kind?: string
+          party?: string | null
+          payment_method?: string
+          reference_no?: string | null
+          source?: string
+          source_id?: string | null
+          updated_at?: string
+          void_reason?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ledger_entries_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "ledger_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ledger_entries_entered_by_fkey"
+            columns: ["entered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ledger_entries_voided_by_fkey"
+            columns: ["voided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       org_settings: {
         Row: {
           amount_typo_threshold: number
