@@ -18,7 +18,7 @@ create table public.audit_logs (
   table_name text not null,
   record_id uuid,
   action text not null check (action in ('INSERT', 'UPDATE', 'DELETE')),
-  changed_by uuid,
+  changed_by uuid references public.profiles (id),
   old_data jsonb,
   new_data jsonb,
   changed_fields text[],

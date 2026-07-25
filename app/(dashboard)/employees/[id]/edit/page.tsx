@@ -1,0 +1,38 @@
+import { notFound } from "next/navigation";
+import { requirePermission } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { updateEmployee } from "@/lib/actions/employees";
+import { EmployeeForm } from "@/components/employees/employee-form";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+export default async function EditEmployeePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  await requirePermission("employees.write");
+  const { id } = await params;
+
+  const supabase = await createClient();
+  const { data: employee } = await supabase.from("employees").select("*").eq("id", id).single();
+
+  if (!employee) {
+    notFound();
+  }
+
+  return (
+    <div className="flex flex-col gap-6 p-6">
+      <div>
+        <h1 className="font-display text-4xl text-primary">Edit {employee.full_name}</h1>
+      </div>
+      <Card className="max-w-3xl">
+        <CardHeader>
+          <CardTitle>Profile</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <EmployeeForm action={updateEmployee.bind(null, id)} employee={employee} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

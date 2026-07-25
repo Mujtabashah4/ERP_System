@@ -68,7 +68,104 @@ export type Database = {
           record_id?: string | null
           table_name?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employees: {
+        Row: {
+          address: string | null
+          base_salary: number
+          cnic: string | null
+          created_at: string
+          created_by: string | null
+          date_joined: string
+          date_left: string | null
+          deleted_at: string | null
+          department: string | null
+          designation: string
+          emergency_contact: string | null
+          emp_code: string
+          employment_status: string
+          father_name: string | null
+          full_name: string
+          id: string
+          notes: string | null
+          overtime_multiplier: number
+          phone: string | null
+          photo_url: string | null
+          salary_type: string
+          standard_daily_hours: number
+          standard_monthly_days: number
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          base_salary: number
+          cnic?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_joined: string
+          date_left?: string | null
+          deleted_at?: string | null
+          department?: string | null
+          designation: string
+          emergency_contact?: string | null
+          emp_code: string
+          employment_status?: string
+          father_name?: string | null
+          full_name: string
+          id?: string
+          notes?: string | null
+          overtime_multiplier?: number
+          phone?: string | null
+          photo_url?: string | null
+          salary_type?: string
+          standard_daily_hours?: number
+          standard_monthly_days?: number
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          base_salary?: number
+          cnic?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_joined?: string
+          date_left?: string | null
+          deleted_at?: string | null
+          department?: string | null
+          designation?: string
+          emergency_contact?: string | null
+          emp_code?: string
+          employment_status?: string
+          father_name?: string | null
+          full_name?: string
+          id?: string
+          notes?: string | null
+          overtime_multiplier?: number
+          phone?: string | null
+          photo_url?: string | null
+          salary_type?: string
+          standard_daily_hours?: number
+          standard_monthly_days?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employees_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ledger_categories: {
         Row: {
