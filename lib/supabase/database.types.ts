@@ -394,6 +394,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "loan_repayments_salary_run_id_fkey"
+            columns: ["salary_run_id"]
+            isOneToOne: false
+            referencedRelation: "salary_runs"
+            referencedColumns: ["id"]
+          },
         ]
       }
       loans: {
@@ -575,6 +582,157 @@ export type Database = {
         }
         Relationships: []
       }
+      salary_adjustments: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          label: string
+          salary_run_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          label: string
+          salary_run_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          label?: string
+          salary_run_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "salary_adjustments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salary_adjustments_salary_run_id_fkey"
+            columns: ["salary_run_id"]
+            isOneToOne: false
+            referencedRelation: "salary_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      salary_runs: {
+        Row: {
+          base_salary_snapshot: number
+          bonus_total: number
+          created_at: string
+          created_by: string | null
+          days_paid_leave: number
+          days_present: number
+          days_unpaid: number
+          deduction_total: number
+          earned_base: number
+          employee_id: string
+          finalized_at: string | null
+          finalized_by: string | null
+          id: string
+          loan_repayment: number
+          net_pay: number
+          overtime_amount: number
+          overtime_hours: number
+          paid_at: string | null
+          payment_method: string | null
+          period_month: string
+          salary_type_snapshot: string
+          standard_days_snapshot: number
+          status: string
+          updated_at: string
+          void_reason: string | null
+        }
+        Insert: {
+          base_salary_snapshot: number
+          bonus_total?: number
+          created_at?: string
+          created_by?: string | null
+          days_paid_leave: number
+          days_present: number
+          days_unpaid: number
+          deduction_total?: number
+          earned_base: number
+          employee_id: string
+          finalized_at?: string | null
+          finalized_by?: string | null
+          id?: string
+          loan_repayment?: number
+          net_pay: number
+          overtime_amount: number
+          overtime_hours: number
+          paid_at?: string | null
+          payment_method?: string | null
+          period_month: string
+          salary_type_snapshot: string
+          standard_days_snapshot: number
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+        }
+        Update: {
+          base_salary_snapshot?: number
+          bonus_total?: number
+          created_at?: string
+          created_by?: string | null
+          days_paid_leave?: number
+          days_present?: number
+          days_unpaid?: number
+          deduction_total?: number
+          earned_base?: number
+          employee_id?: string
+          finalized_at?: string | null
+          finalized_by?: string | null
+          id?: string
+          loan_repayment?: number
+          net_pay?: number
+          overtime_amount?: number
+          overtime_hours?: number
+          paid_at?: string | null
+          payment_method?: string | null
+          period_month?: string
+          salary_type_snapshot?: string
+          standard_days_snapshot?: number
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "salary_runs_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salary_runs_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salary_runs_finalized_by_fkey"
+            columns: ["finalized_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -587,6 +745,22 @@ export type Database = {
         Returns: boolean
       }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
+      finalize_payroll_month: {
+        Args: { p_period_month: string; p_runs: Json }
+        Returns: undefined
+      }
+      settle_salary: {
+        Args: {
+          p_paid_date: string
+          p_payment_method: string
+          p_salary_run_id: string
+        }
+        Returns: undefined
+      }
+      void_salary_run: {
+        Args: { p_reason: string; p_salary_run_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_permission:
