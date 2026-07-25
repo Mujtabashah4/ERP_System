@@ -345,6 +345,117 @@ export type Database = {
           },
         ]
       }
+      loan_repayments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          loan_id: string
+          method: string
+          period_month: string | null
+          recorded_by: string | null
+          remaining_after: number
+          salary_run_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          loan_id: string
+          method?: string
+          period_month?: string | null
+          recorded_by?: string | null
+          remaining_after?: number
+          salary_run_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          loan_id?: string
+          method?: string
+          period_month?: string | null
+          recorded_by?: string | null
+          remaining_after?: number
+          salary_run_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loan_repayments_loan_id_fkey"
+            columns: ["loan_id"]
+            isOneToOne: false
+            referencedRelation: "loans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loan_repayments_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loans: {
+        Row: {
+          approved_by: string
+          created_at: string
+          employee_id: string
+          id: string
+          installment_amount: number
+          kind: string
+          outstanding: number
+          principal: number
+          reason: string | null
+          start_period: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          approved_by: string
+          created_at?: string
+          employee_id: string
+          id?: string
+          installment_amount: number
+          kind?: string
+          outstanding: number
+          principal: number
+          reason?: string | null
+          start_period: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_by?: string
+          created_at?: string
+          employee_id?: string
+          id?: string
+          installment_amount?: number
+          kind?: string
+          outstanding?: number
+          principal?: number
+          reason?: string | null
+          start_period?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loans_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loans_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       org_settings: {
         Row: {
           amount_typo_threshold: number
