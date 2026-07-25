@@ -1,0 +1,56 @@
+{
+  "Nav": {
+    "dashboard": "Dashboard",
+    "employees": "Employees",
+    "attendance": "Attendance",
+    "payroll": "Payroll",
+    "loans": "Loans",
+    "ledger": "Ledger",
+    "products": "Products",
+    "bookings": "Bookings",
+    "customers": "Customers",
+    "reports": "Reports",
+    "audit": "Audit",
+    "settings": "Settings"
+  },
+  "Login": {
+    "title": "RK Engineering",
+    "subtitle": "Sign in to the ERP",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "submit": "Sign in",
+    "submitPending": "Signing in…",
+    "errorInvalid": "Enter a valid email and password.",
+    "errorCredentials": "Incorrect email or password."
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome back, {name}.",
+    "notAvailable": "Not available yet — this module hasn't been built.",
+    "kpi": {
+      "expenses": "This month's expenses",
+      "income": "This month's income",
+      "net": "Net (income − expense)",
+      "payrollCost": "Payroll cost (last finalized month)",
+      "activeEmployees": "Active employees",
+      "openBookings": "Open bookings",
+      "todayAttendance": "Today's attendance",
+      "outstandingLoans": "Outstanding loans total"
+    },
+    "quickActions": {
+      "markAttendance": "Mark Attendance",
+      "addExpense": "Add Expense",
+      "newBooking": "New Booking",
+      "scanProduct": "Scan Product"
+    }
+  },
+  "Common": {
+    "signOut": "Sign out",
+    "roleSuperAdmin": "Super Admin",
+    "roleAdmin": "Admin",
+    "roleModerator": "Moderator",
+    "language": "Language",
+    "english": "English",
+    "urdu": "Urdu"
+  }
+}

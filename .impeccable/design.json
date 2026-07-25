@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-25T00:00:00.000Z",
+  "title": "Design System: RK Engineering ERP",
+  "extensions": {
+    "colorMeta": {
+      "primary-rk-forest": {
+        "role": "primary",
+        "displayName": "RK Forest",
+        "canonical": "oklch(42.4% 0.087 156.6)",
+        "tonalRamp": ["oklch(15% 0.087 156.6)", "oklch(26% 0.087 156.6)", "oklch(38% 0.087 156.6)", "oklch(49% 0.087 156.6)", "oklch(61% 0.087 156.6)", "oklch(72% 0.087 156.6)", "oklch(84% 0.087 156.6)", "oklch(95% 0.087 156.6)"]
+      },
+      "accent-harvest-gold": {
+        "role": "secondary",
+        "displayName": "Harvest Gold",
+        "canonical": "oklch(76.3% 0.156 73.1)",
+        "tonalRamp": ["oklch(15% 0.130 73.1)", "oklch(26% 0.130 73.1)", "oklch(38% 0.130 73.1)", "oklch(49% 0.130 73.1)", "oklch(61% 0.130 73.1)", "oklch(72% 0.130 73.1)", "oklch(84% 0.130 73.1)", "oklch(95% 0.130 73.1)"]
+      },
+      "background-field-paper": {
+        "role": "neutral",
+        "displayName": "Field Paper",
+        "canonical": "oklch(98.5% 0.004 155)"
+      },
+      "foreground-furrow-ink": {
+        "role": "neutral",
+        "displayName": "Furrow Ink",
+        "canonical": "oklch(24.2% 0.007 67.5)"
+      },
+      "income": {
+        "role": "semantic",
+        "displayName": "Income Green",
+        "canonical": "oklch(42.4% 0.087 156.6)"
+      },
+      "expense": {
+        "role": "semantic",
+        "displayName": "Expense Rust",
+        "canonical": "oklch(57.0% 0.137 42.1)"
+      },
+      "destructive": {
+        "role": "semantic",
+        "displayName": "Destructive Red",
+        "canonical": "oklch(50.1% 0.178 28.7)"
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Bebas Neue Display", "purpose": "Page titles and hero KPI numbers only, capped at 4 words." },
+      "body": { "displayName": "Outfit Body", "purpose": "All form fields, table cells, descriptions, paragraphs." },
+      "label": { "displayName": "Outfit Label", "purpose": "Form labels, badges, chips, table headers." }
+    },
+    "shadows": [
+      { "name": "overlay", "value": "0 8px 24px -4px oklch(24% 0.007 67.5 / 18%)", "purpose": "Dialogs, popovers, dropdown menus." },
+      { "name": "drag-lift", "value": "0 4px 12px -2px oklch(24% 0.007 67.5 / 14%)", "purpose": "A row or card actively being dragged or reordered." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default ease-out-quint for state transitions, panel open/close." },
+      { "name": "duration-fast", "value": "120ms", "purpose": "Hover/focus state changes." },
+      { "name": "duration-standard", "value": "220ms", "purpose": "Panel, dialog, and sheet open/close." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action on a view (Save, Finalize, Mark Attendance).",
+      "html": "<button class=\"ds-btn-primary\">Mark Attendance</button>",
+      "css": ".ds-btn-primary { background: #1a5c3a; color: #f7f8f7; padding: 10px 16px; border-radius: 6px; font-family: Outfit, system-ui, sans-serif; font-weight: 500; font-size: 0.9375rem; border: none; cursor: pointer; transition: background 120ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-primary:hover { background: #134a2e; } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px oklch(42.4% 0.087 156.6 / 45%); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default for every non-primary action.",
+      "html": "<button class=\"ds-btn-secondary\">Add Expense</button>",
+      "css": ".ds-btn-secondary { background: #f1efe9; color: #221f1c; padding: 10px 16px; border-radius: 6px; font-family: Outfit, system-ui, sans-serif; font-weight: 500; font-size: 0.9375rem; border: none; cursor: pointer; transition: background 120ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-secondary:hover { background: #e4e0d9; }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Void/delete/cancel actions only. Always paired with a confirmation summary in the UI flow.",
+      "html": "<button class=\"ds-btn-destructive\">Void Entry</button>",
+      "css": ".ds-btn-destructive { background: #b3261e; color: #ffffff; padding: 10px 16px; border-radius: 6px; font-family: Outfit, system-ui, sans-serif; font-weight: 500; font-size: 0.9375rem; border: none; cursor: pointer; transition: background 120ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-destructive:hover { background: #8f1e18; }"
+    },
+    {
+      "name": "Approved Badge",
+      "kind": "chip",
+      "refersTo": "badge-approved",
+      "description": "System-verified status marker (Government Approved, subsidy scheme tags).",
+      "html": "<span class=\"ds-badge-approved\">Government Approved</span>",
+      "css": ".ds-badge-approved { background: #1a5c3a; color: #ffffff; padding: 2px 10px; border-radius: 11px; font-family: Outfit, system-ui, sans-serif; font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.01em; display: inline-block; }"
+    },
+    {
+      "name": "Highlight Badge",
+      "kind": "chip",
+      "refersTo": "badge-highlight",
+      "description": "Harvest Gold variant — one highlighted stat or promotional tag. Used sparingly (<10% of screen).",
+      "html": "<span class=\"ds-badge-highlight\">PCAP</span>",
+      "css": ".ds-badge-highlight { background: #eda01d; color: #221f1c; padding: 2px 10px; border-radius: 11px; font-family: Outfit, system-ui, sans-serif; font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.01em; display: inline-block; }"
+    },
+    {
+      "name": "KPI Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Dashboard KPI card: flat, bordered, tonal-step surface, no resting shadow.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">This month's expenses</div><div class=\"ds-card-value\">Rs 842,300</div><div class=\"ds-card-meta\">↑ 4% vs last month</div></div>",
+      "css": ".ds-card { background: #fdfdfc; border: 1px solid #e4e0d9; border-radius: 8px; padding: 24px; font-family: Outfit, system-ui, sans-serif; } .ds-card-title { font-size: 0.9375rem; color: #221f1c; margin-bottom: 8px; } .ds-card-value { font-size: 1.875rem; font-weight: 600; color: #b8572e; } .ds-card-meta { font-size: 0.8125rem; color: #6b6459; margin-top: 4px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Standard field: bordered, forest-green focus ring, explicit error text (never a bare red border).",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"amount\">Amount</label><input class=\"ds-input\" id=\"amount\" type=\"text\" placeholder=\"0.00\" /></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; font-family: Outfit, system-ui, sans-serif; } .ds-label { font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.01em; color: #221f1c; } .ds-input { border: 1px solid #e4e0d9; background: #fdfdfc; border-radius: 6px; padding: 8px 12px; font-size: 0.9375rem; color: #221f1c; transition: border-color 120ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-input:focus-visible { outline: none; border-color: #1a5c3a; box-shadow: 0 0 0 2px oklch(42.4% 0.087 156.6 / 45%); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Instrument Panel",
+    "overview": "RK Engineering builds the machines Pakistani farmers trust with their harvest; this ERP is the panel their own staff trust with the business. It inherits its identity directly from rkengineering.pk — forest green, harvest gold, the condensed industrial voice of Bebas Neue — but this is the product register, not the marketing register: design serves the workflow, it doesn't perform for a visitor. Where the parent site can shout, this system speaks at the volume of a foreman reading a gauge: steady, legible, unhurried, correct.\n\nThe body surface deliberately breaks from the parent site's warm sand/cream hero background. Cream-on-white is the default 'AI product' tell of this era, and a data-dense screen used eight hours a day needs a cooler, quieter neutral than a marketing hero does. Warmth is preserved in the forest-green primary, the harvest-gold accent, and the Bebas Neue display type, while the working surface stays a true near-white so the accent colors, and the money, carry the visual weight.",
+    "keyCharacteristics": [
+      "Forest green does the work; harvest gold is reserved for meaning, never decoration.",
+      "Bebas Neue is a numbers-and-headers instrument, not a paragraph font.",
+      "Flat by default; elevation is earned by interaction state, not applied for polish.",
+      "Every financial number gets a semantic color (income green, expense rust) so a scanned screen reads correct/incorrect at a glance."
+    ],
+    "rules": [
+      { "name": "The Restrained Warmth Rule", "body": "Warmth belongs to the accent and the type, not the background. The page surface stays a true near-neutral; forest green and harvest gold are what make the screen feel like RK Engineering.", "section": "colors" },
+      { "name": "The Gold Is Meaning Rule", "body": "Harvest Gold never fills more than a badge, icon, or button. The moment it becomes a section background or a large panel, it has stopped meaning 'approved/highlighted' and started meaning 'decoration'.", "section": "colors" },
+      { "name": "The Numbers-Only Rule", "body": "Bebas Neue is for numerals and short titles (≤ 4 words). The instant it wraps to a second line of prose, switch to Outfit.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Surfaces at rest never carry a shadow. Shadow is exclusively a response to being above the page's normal stacking order.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep Harvest Gold under ~10% of any screen's surface area.",
+      "Do use Income-green and Expense-rust consistently everywhere money appears.",
+      "Do show the math: payroll and ledger totals get plain-language breakdowns near the number.",
+      "Do confirm destructive/financial actions with a plain-language summary of consequences before the action fires."
+    ],
+    "donts": [
+      "Don't use purple/indigo gradients, rounded-pill buttons everywhere, or any other generic-SaaS-default chrome disconnected from RK's actual identity.",
+      "Don't reach for bouncy illustration, cartoonish color, or Duolingo/Notion-style playful motion.",
+      "Don't apply a shadow to a resting card 'for depth'.",
+      "Don't let Bebas Neue run more than 4 words or wrap to a second line.",
+      "Don't tint the working background toward warm sand/cream."
+    ]
+  }
+}

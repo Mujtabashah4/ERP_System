@@ -1,0 +1,56 @@
+{
+  "Nav": {
+    "dashboard": "ڈیش بورڈ",
+    "employees": "ملازمین",
+    "attendance": "حاضری",
+    "payroll": "تنخواہ",
+    "loans": "قرضے",
+    "ledger": "کھاتہ",
+    "products": "مصنوعات",
+    "bookings": "بکنگز",
+    "customers": "گاہک",
+    "reports": "رپورٹس",
+    "audit": "آڈٹ",
+    "settings": "ترتیبات"
+  },
+  "Login": {
+    "title": "آر کے انجینئرنگ",
+    "subtitle": "ای آر پی میں سائن ان کریں",
+    "emailLabel": "ای میل",
+    "passwordLabel": "پاس ورڈ",
+    "submit": "سائن ان کریں",
+    "submitPending": "سائن ان ہو رہا ہے…",
+    "errorInvalid": "درست ای میل اور پاس ورڈ درج کریں۔",
+    "errorCredentials": "غلط ای میل یا پاس ورڈ۔"
+  },
+  "Dashboard": {
+    "title": "ڈیش بورڈ",
+    "welcome": "خوش آمدید، {name}۔",
+    "notAvailable": "ابھی دستیاب نہیں — یہ ماڈیول ابھی تیار نہیں ہوا۔",
+    "kpi": {
+      "expenses": "اس مہینے کے اخراجات",
+      "income": "اس مہینے کی آمدنی",
+      "net": "خالص (آمدنی − اخراجات)",
+      "payrollCost": "تنخواہ کی لاگت (آخری حتمی مہینہ)",
+      "activeEmployees": "فعال ملازمین",
+      "openBookings": "کھلی بکنگز",
+      "todayAttendance": "آج کی حاضری",
+      "outstandingLoans": "بقایا قرضے کی کل رقم"
+    },
+    "quickActions": {
+      "markAttendance": "حاضری لگائیں",
+      "addExpense": "خرچہ شامل کریں",
+      "newBooking": "نئی بکنگ",
+      "scanProduct": "پروڈکٹ اسکین کریں"
+    }
+  },
+  "Common": {
+    "signOut": "سائن آؤٹ",
+    "roleSuperAdmin": "سپر ایڈمن",
+    "roleAdmin": "ایڈمن",
+    "roleModerator": "موڈریٹر",
+    "language": "زبان",
+    "english": "انگریزی",
+    "urdu": "اردو"
+  }
+}
