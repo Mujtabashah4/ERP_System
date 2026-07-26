@@ -525,6 +525,125 @@ export type Database = {
           },
         ]
       }
+      product_scans: {
+        Row: {
+          id: number
+          is_internal: boolean
+          product_id: string
+          scanned_at: string
+          user_agent: string | null
+        }
+        Insert: {
+          id?: never
+          is_internal?: boolean
+          product_id: string
+          scanned_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          id?: never
+          is_internal?: boolean
+          product_id?: string
+          scanned_at?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_scans_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_scans_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          description: string | null
+          id: string
+          images: string[]
+          low_stock_threshold: number
+          name: string
+          name_ur: string | null
+          price: number | null
+          qr_scan_count: number
+          short_description: string | null
+          show_price_public: boolean
+          sku: string
+          specs: Json
+          status: string
+          stock_qty: number
+          subsidy_eligible: boolean
+          subsidy_schemes: string[]
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          description?: string | null
+          id?: string
+          images?: string[]
+          low_stock_threshold?: number
+          name: string
+          name_ur?: string | null
+          price?: number | null
+          qr_scan_count?: number
+          short_description?: string | null
+          show_price_public?: boolean
+          sku: string
+          specs?: Json
+          status?: string
+          stock_qty?: number
+          subsidy_eligible?: boolean
+          subsidy_schemes?: string[]
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          description?: string | null
+          id?: string
+          images?: string[]
+          low_stock_threshold?: number
+          name?: string
+          name_ur?: string | null
+          price?: number | null
+          qr_scan_count?: number
+          short_description?: string | null
+          show_price_public?: boolean
+          sku?: string
+          specs?: Json
+          status?: string
+          stock_qty?: number
+          subsidy_eligible?: boolean
+          subsidy_schemes?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -735,7 +854,51 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_products: {
+        Row: {
+          category: string | null
+          description: string | null
+          id: string | null
+          images: string[] | null
+          name: string | null
+          name_ur: string | null
+          price: number | null
+          short_description: string | null
+          sku: string | null
+          specs: Json | null
+          subsidy_eligible: boolean | null
+          subsidy_schemes: string[] | null
+        }
+        Insert: {
+          category?: string | null
+          description?: string | null
+          id?: string | null
+          images?: string[] | null
+          name?: string | null
+          name_ur?: string | null
+          price?: never
+          short_description?: string | null
+          sku?: string | null
+          specs?: Json | null
+          subsidy_eligible?: boolean | null
+          subsidy_schemes?: string[] | null
+        }
+        Update: {
+          category?: string | null
+          description?: string | null
+          id?: string | null
+          images?: string[] | null
+          name?: string | null
+          name_ur?: string | null
+          price?: never
+          short_description?: string | null
+          sku?: string | null
+          specs?: Json | null
+          subsidy_eligible?: boolean | null
+          subsidy_schemes?: string[] | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       authorize: {
@@ -780,6 +943,14 @@ export type Database = {
           payment_method: string
           total: number
         }[]
+      }
+      log_product_scan: {
+        Args: {
+          p_is_internal?: boolean
+          p_product_id: string
+          p_user_agent?: string
+        }
+        Returns: undefined
       }
       settle_salary: {
         Args: {
