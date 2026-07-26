@@ -1147,6 +1147,7 @@ export type Database = {
         Args: { p_period_month: string; p_runs: Json }
         Returns: undefined
       }
+      get_db_size: { Args: never; Returns: number }
       ledger_category_breakdown: {
         Args: { p_end: string; p_kind?: string; p_start: string }
         Returns: {

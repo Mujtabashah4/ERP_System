@@ -3,9 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Routes reachable without a session (spec §7.4: only /p/[id] + /api/health
 // are meant to be unauthenticated in the shipped app; /login obviously has
-// to be reachable too, and /api/keep-alive authenticates itself via
-// CRON_SECRET rather than a user session).
-const PUBLIC_PATH_PREFIXES = ["/login", "/p/", "/api/health", "/api/keep-alive"];
+// to be reachable too, /api/keep-alive authenticates itself via
+// CRON_SECRET rather than a user session, and /reset-password is reached via
+// a Supabase recovery-link redirect whose session tokens live in the URL
+// fragment — never sent to the server, so this request looks unauthenticated
+// even though the client is about to establish a session from the fragment).
+const PUBLIC_PATH_PREFIXES = ["/login", "/reset-password", "/p/", "/api/health", "/api/keep-alive"];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
