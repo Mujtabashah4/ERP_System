@@ -73,7 +73,7 @@ export async function proxy(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       url.search = "";
-      return NextResponse.redirect(url);
+      return NextResponse.redirect(url, { headers: response.headers });
     }
 
     if (profile.role_version !== jwtRoleVersion) {
