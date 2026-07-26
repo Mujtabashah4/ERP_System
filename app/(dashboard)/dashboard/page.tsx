@@ -49,15 +49,13 @@ export default async function DashboardPage() {
   const today = todayKarachi();
   const { start: monthStart, end: monthEnd } = getPeriodRange("month", today);
 
-  // Bookings doesn't exist yet (Phase 3) — every other card's data source
-  // does, so those are always queried; RLS still gates what each role
-  // actually gets back, `visibleKpis` just decides what renders.
   const [
     { data: ledgerRows },
     { data: payrollRows },
     { count: activeEmployeesCount },
     { count: presentTodayCount },
     { data: loanRows },
+    { count: openBookingsCount },
   ] = await Promise.all([
     supabase
       .from("ledger_entries")
@@ -77,6 +75,10 @@ export default async function DashboardPage() {
       .eq("att_date", today)
       .in("status", ["present", "half_day"]),
     supabase.from("loans").select("outstanding").in("status", ["active", "paused"]),
+    supabase
+      .from("bookings")
+      .select("id", { count: "exact", head: true })
+      .not("status", "in", "(delivered,completed,cancelled)"),
   ]);
 
   const income = (ledgerRows ?? [])
@@ -109,6 +111,7 @@ export default async function DashboardPage() {
       sub: t("presentToday"),
     },
     outstandingLoans: { value: formatPkr(outstandingLoans) },
+    openBookings: { value: String(openBookingsCount ?? 0) },
     ...(latestPayrollMonth
       ? {
           payrollCost: {
