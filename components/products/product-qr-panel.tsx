@@ -1,10 +1,66 @@
-import { Card, CardContent } from "@/components/ui/card";
+"use client";
 
-export function ProductQrPanel({ productId }: { productId: string; sku: string; name: string }) {
+import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
+import { productUrl, qrDataUrl, stickerSvg, stickerPngBlob, downloadBlob } from "@/lib/qr";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+export function ProductQrPanel({ productId, sku, name }: { productId: string; sku: string; name: string }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const url = productUrl(productId);
+
+  useEffect(() => {
+    let cancelled = false;
+    qrDataUrl(url, 220).then((dataUrl) => {
+      if (!cancelled) setPreview(dataUrl);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [url]);
+
+  async function handleDownloadSvg() {
+    const svg = await stickerSvg(url, sku, name);
+    downloadBlob(new Blob([svg], { type: "image/svg+xml" }), `${sku}-qr.svg`);
+  }
+
+  async function handleDownloadPng() {
+    const blob = await stickerPngBlob(url, sku, name);
+    downloadBlob(blob, `${sku}-qr.png`);
+  }
+
   return (
     <Card>
-      <CardContent className="text-sm text-muted-foreground">
-        QR download and print-sheet generation for {productId} — coming next.
+      <CardHeader>
+        <CardTitle>QR code</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+        <div className="flex size-40 shrink-0 items-center justify-center rounded-md border border-border bg-white p-2">
+          {preview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt={`QR code for ${sku}`} className="size-full" />
+          ) : (
+            <div className="size-full animate-pulse rounded bg-muted" />
+          )}
+        </div>
+        <div className="flex flex-col gap-2">
+          <p className="break-all text-xs text-muted-foreground">{url}</p>
+          <p className="text-sm text-muted-foreground">
+            Scanning this opens the public product page. Sticker includes the SKU and name below the code,
+            sized for a 5×5cm print.
+          </p>
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={handleDownloadSvg}>
+              <Download className="size-3.5" />
+              Download SVG
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={handleDownloadPng}>
+              <Download className="size-3.5" />
+              Download PNG
+            </Button>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
