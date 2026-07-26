@@ -135,6 +135,172 @@ export type Database = {
           },
         ]
       }
+      booking_events: {
+        Row: {
+          booking_id: string
+          changed_by: string
+          created_at: string
+          from_status: string | null
+          id: number
+          note: string | null
+          to_status: string
+        }
+        Insert: {
+          booking_id: string
+          changed_by: string
+          created_at?: string
+          from_status?: string | null
+          id?: never
+          note?: string | null
+          to_status: string
+        }
+        Update: {
+          booking_id?: string
+          changed_by?: string
+          created_at?: string
+          from_status?: string | null
+          id?: never
+          note?: string | null
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_events_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_events_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_items: {
+        Row: {
+          booking_id: string
+          id: string
+          line_total: number | null
+          product_id: string
+          quantity: number
+          unit_price: number
+        }
+        Insert: {
+          booking_id: string
+          id?: string
+          line_total?: number | null
+          product_id: string
+          quantity?: number
+          unit_price: number
+        }
+        Update: {
+          booking_id?: string
+          id?: string
+          line_total?: number | null
+          product_id?: string
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_items_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bookings: {
+        Row: {
+          advance_amount: number
+          booking_date: string
+          booking_no: string
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          deleted_at: string | null
+          delivered_date: string | null
+          expected_delivery: string | null
+          id: string
+          notes: string | null
+          status: string
+          subsidy_ref: string | null
+          subsidy_scheme: string | null
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          advance_amount?: number
+          booking_date?: string
+          booking_no: string
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          deleted_at?: string | null
+          delivered_date?: string | null
+          expected_delivery?: string | null
+          id?: string
+          notes?: string | null
+          status?: string
+          subsidy_ref?: string | null
+          subsidy_scheme?: string | null
+          total_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          advance_amount?: number
+          booking_date?: string
+          booking_no?: string
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          deleted_at?: string | null
+          delivered_date?: string | null
+          expected_delivery?: string | null
+          id?: string
+          notes?: string | null
+          status?: string
+          subsidy_ref?: string | null
+          subsidy_scheme?: string | null
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           address: string | null
@@ -963,6 +1129,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      create_booking: {
+        Args: {
+          p_advance_amount: number
+          p_booking_date: string
+          p_customer_id: string
+          p_expected_delivery: string
+          p_items: Json
+          p_notes: string
+          p_subsidy_ref: string
+          p_subsidy_scheme: string
+        }
+        Returns: string
+      }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
       finalize_payroll_month: {
         Args: { p_period_month: string; p_runs: Json }
@@ -1008,12 +1187,25 @@ export type Database = {
         }
         Returns: undefined
       }
+      record_booking_payment: {
+        Args: {
+          p_amount: number
+          p_booking_id: string
+          p_method?: string
+          p_note?: string
+        }
+        Returns: undefined
+      }
       settle_salary: {
         Args: {
           p_paid_date: string
           p_payment_method: string
           p_salary_run_id: string
         }
+        Returns: undefined
+      }
+      update_booking_status: {
+        Args: { p_booking_id: string; p_new_status: string; p_note?: string }
         Returns: undefined
       }
       void_salary_run: {
