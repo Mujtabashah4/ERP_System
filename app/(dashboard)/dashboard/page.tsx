@@ -3,13 +3,23 @@ import { getTranslations } from "next-intl/server";
 import { CalendarCheck, PlusCircle, ClipboardList, ScanLine } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { hasPermission, type AppPermission } from "@/lib/permissions";
+import { createClient } from "@/lib/supabase/server";
+import { getPeriodRange, todayKarachi } from "@/lib/ledger-period";
+import { formatPkr } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-type Kpi = {
-  key: "expenses" | "income" | "net" | "payrollCost" | "activeEmployees" | "openBookings" | "todayAttendance" | "outstandingLoans";
-  permission?: AppPermission;
-};
+type KpiKey =
+  | "expenses"
+  | "income"
+  | "net"
+  | "payrollCost"
+  | "activeEmployees"
+  | "openBookings"
+  | "todayAttendance"
+  | "outstandingLoans";
+
+type Kpi = { key: KpiKey; permission?: AppPermission };
 
 const KPIS: Kpi[] = [
   { key: "expenses" },
@@ -35,6 +45,84 @@ export default async function DashboardPage() {
   const visibleKpis = KPIS.filter((k) => !k.permission || hasPermission(user.role, k.permission));
   const visibleActions = QUICK_ACTIONS.filter((a) => hasPermission(user.role, a.permission));
 
+  const supabase = await createClient();
+  const today = todayKarachi();
+  const { start: monthStart, end: monthEnd } = getPeriodRange("month", today);
+
+  // Bookings doesn't exist yet (Phase 3) — every other card's data source
+  // does, so those are always queried; RLS still gates what each role
+  // actually gets back, `visibleKpis` just decides what renders.
+  const [
+    { data: ledgerRows },
+    { data: payrollRows },
+    { count: activeEmployeesCount },
+    { count: presentTodayCount },
+    { data: loanRows },
+  ] = await Promise.all([
+    supabase
+      .from("ledger_entries")
+      .select("kind, amount")
+      .eq("is_voided", false)
+      .gte("entry_date", monthStart)
+      .lt("entry_date", monthEnd),
+    supabase.from("salary_runs").select("period_month, net_pay").in("status", ["finalized", "paid"]),
+    supabase
+      .from("employees")
+      .select("id", { count: "exact", head: true })
+      .eq("employment_status", "active")
+      .is("deleted_at", null),
+    supabase
+      .from("attendance")
+      .select("id", { count: "exact", head: true })
+      .eq("att_date", today)
+      .in("status", ["present", "half_day"]),
+    supabase.from("loans").select("outstanding").in("status", ["active", "paused"]),
+  ]);
+
+  const income = (ledgerRows ?? [])
+    .filter((r) => r.kind === "income")
+    .reduce((sum, r) => sum + r.amount, 0);
+  const expenses = (ledgerRows ?? [])
+    .filter((r) => r.kind === "expense")
+    .reduce((sum, r) => sum + r.amount, 0);
+  const net = income - expenses;
+
+  const latestPayrollMonth = (payrollRows ?? []).reduce<string | null>(
+    (latest, r) => (!latest || r.period_month > latest ? r.period_month : latest),
+    null
+  );
+  const payrollCost = latestPayrollMonth
+    ? (payrollRows ?? [])
+        .filter((r) => r.period_month === latestPayrollMonth)
+        .reduce((sum, r) => sum + r.net_pay, 0)
+    : null;
+
+  const outstandingLoans = (loanRows ?? []).reduce((sum, r) => sum + r.outstanding, 0);
+
+  const kpiValues: Partial<Record<KpiKey, { value: string; sub?: string; colorClass?: string }>> = {
+    expenses: { value: formatPkr(expenses), colorClass: "text-expense" },
+    income: { value: formatPkr(income), colorClass: "text-income" },
+    net: { value: formatPkr(net), colorClass: net >= 0 ? "text-income" : "text-expense" },
+    activeEmployees: { value: String(activeEmployeesCount ?? 0) },
+    todayAttendance: {
+      value: `${presentTodayCount ?? 0}/${activeEmployeesCount ?? 0}`,
+      sub: t("presentToday"),
+    },
+    outstandingLoans: { value: formatPkr(outstandingLoans) },
+    ...(latestPayrollMonth
+      ? {
+          payrollCost: {
+            value: formatPkr(payrollCost),
+            sub: new Date(`${latestPayrollMonth}T00:00:00Z`).toLocaleDateString("en-PK", {
+              month: "long",
+              year: "numeric",
+              timeZone: "UTC",
+            }),
+          },
+        }
+      : { payrollCost: { value: "—", sub: t("noFinalizedPayroll") } }),
+  };
+
   return (
     <div className="flex flex-col gap-8 p-6">
       <div>
@@ -56,19 +144,31 @@ export default async function DashboardPage() {
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {visibleKpis.map((kpi) => (
-          <Card key={kpi.key}>
-            <CardHeader>
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {t(`kpi.${kpi.key}`)}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-semibold text-muted-foreground">—</div>
-              <p className="text-xs text-muted-foreground">{t("notAvailable")}</p>
-            </CardContent>
-          </Card>
-        ))}
+        {visibleKpis.map((kpi) => {
+          const kv = kpiValues[kpi.key];
+          return (
+            <Card key={kpi.key}>
+              <CardHeader>
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  {t(`kpi.${kpi.key}`)}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {kv ? (
+                  <>
+                    <div className={`text-2xl font-semibold ${kv.colorClass ?? ""}`}>{kv.value}</div>
+                    {kv.sub ? <p className="text-xs text-muted-foreground">{kv.sub}</p> : null}
+                  </>
+                ) : (
+                  <>
+                    <div className="text-2xl font-semibold text-muted-foreground">—</div>
+                    <p className="text-xs text-muted-foreground">{t("notAvailable")}</p>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );

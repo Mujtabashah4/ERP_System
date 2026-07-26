@@ -27,6 +27,8 @@
     "title": "Dashboard",
     "welcome": "Welcome back, {name}.",
     "notAvailable": "Not available yet — this module hasn't been built.",
+    "presentToday": "present today",
+    "noFinalizedPayroll": "No finalized payroll yet",
     "kpi": {
       "expenses": "This month's expenses",
       "income": "This month's income",
