@@ -749,6 +749,38 @@ export type Database = {
         Args: { p_period_month: string; p_runs: Json }
         Returns: undefined
       }
+      ledger_category_breakdown: {
+        Args: { p_end: string; p_kind?: string; p_start: string }
+        Returns: {
+          category_color: string
+          category_id: string
+          category_name: string
+          total: number
+        }[]
+      }
+      ledger_daily_trend: {
+        Args: { p_end: string; p_start: string }
+        Returns: {
+          day: string
+          expense: number
+          income: number
+        }[]
+      }
+      ledger_month_over_month: {
+        Args: { p_months?: number }
+        Returns: {
+          expense: number
+          income: number
+          month: string
+        }[]
+      }
+      ledger_payment_method_split: {
+        Args: { p_end: string; p_start: string }
+        Returns: {
+          payment_method: string
+          total: number
+        }[]
+      }
       settle_salary: {
         Args: {
           p_paid_date: string

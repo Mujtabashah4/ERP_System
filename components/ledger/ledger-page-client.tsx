@@ -11,6 +11,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LedgerEntryForm } from "@/components/ledger/ledger-entry-form";
 import { LedgerEntriesList, type LedgerEntryRow } from "@/components/ledger/ledger-entries-list";
+import { LedgerAnalytics, type LedgerAnalyticsData } from "@/components/ledger/ledger-analytics";
+
+export type LedgerTab = LedgerView | "analytics";
 
 type Category = {
   id: string;
@@ -22,24 +25,27 @@ type Category = {
 };
 
 export function LedgerPageClient({
-  view,
+  tab,
   referenceDate,
   categories,
   amountTypoThreshold,
   entries,
   canWrite,
   canVoid,
+  analytics,
 }: {
-  view: LedgerView;
+  tab: LedgerTab;
   referenceDate: string;
   categories: Category[];
   amountTypoThreshold: number;
   entries: LedgerEntryRow[];
   canWrite: boolean;
   canVoid: boolean;
+  analytics?: LedgerAnalyticsData;
 }) {
   const router = useRouter();
   const [addOpen, setAddOpen] = useState(false);
+  const isAnalytics = tab === "analytics";
 
   const totals = useMemo(() => {
     let income = 0;
@@ -52,8 +58,8 @@ export function LedgerPageClient({
     return { income, expense, net: income - expense };
   }, [entries]);
 
-  function goTo(nextView: LedgerView, date: string) {
-    router.push(`/ledger?view=${nextView}&date=${date}`);
+  function goTo(nextTab: LedgerTab, date: string) {
+    router.push(`/ledger?view=${nextTab}&date=${date}`);
   }
 
   return (
@@ -84,60 +90,71 @@ export function LedgerPageClient({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tabs value={view} onValueChange={(v) => goTo(v as LedgerView, referenceDate)}>
+        <Tabs value={tab} onValueChange={(v) => goTo(v as LedgerTab, referenceDate)}>
           <TabsList>
             <TabsTrigger value="day">Day</TabsTrigger>
             <TabsTrigger value="week">Week</TabsTrigger>
             <TabsTrigger value="month">Month</TabsTrigger>
             <TabsTrigger value="year">Year</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
         </Tabs>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => goTo(view, shiftPeriod(view, referenceDate, -1))}
-          >
-            <ChevronLeft className="size-4" />
-          </Button>
-          <span className="min-w-40 text-center text-sm font-medium">
-            {formatPeriodLabel(view, referenceDate)}
-          </span>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => goTo(view, shiftPeriod(view, referenceDate, 1))}
-          >
-            <ChevronRight className="size-4" />
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card>
-          <CardContent className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-muted-foreground">Total in</span>
-            <span className="text-2xl font-semibold text-income">{formatPkr(totals.income)}</span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-muted-foreground">Total out</span>
-            <span className="text-2xl font-semibold text-expense">{formatPkr(totals.expense)}</span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-muted-foreground">Net</span>
-            <span className={`text-2xl font-semibold ${totals.net >= 0 ? "text-income" : "text-expense"}`}>
-              {formatPkr(totals.net)}
+        {!isAnalytics ? (
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => goTo(tab, shiftPeriod(tab, referenceDate, -1))}
+            >
+              <ChevronLeft className="size-4" />
+            </Button>
+            <span className="min-w-40 text-center text-sm font-medium">
+              {formatPeriodLabel(tab, referenceDate)}
             </span>
-          </CardContent>
-        </Card>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => goTo(tab, shiftPeriod(tab, referenceDate, 1))}
+            >
+              <ChevronRight className="size-4" />
+            </Button>
+          </div>
+        ) : null}
       </div>
 
-      <LedgerEntriesList entries={entries} view={view} canVoid={canVoid} />
+      {isAnalytics ? (
+        analytics ? <LedgerAnalytics data={analytics} /> : null
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Card>
+              <CardContent className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted-foreground">Total in</span>
+                <span className="text-2xl font-semibold text-income">{formatPkr(totals.income)}</span>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted-foreground">Total out</span>
+                <span className="text-2xl font-semibold text-expense">{formatPkr(totals.expense)}</span>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted-foreground">Net</span>
+                <span
+                  className={`text-2xl font-semibold ${totals.net >= 0 ? "text-income" : "text-expense"}`}
+                >
+                  {formatPkr(totals.net)}
+                </span>
+              </CardContent>
+            </Card>
+          </div>
+
+          <LedgerEntriesList entries={entries} view={tab} canVoid={canVoid} />
+        </>
+      )}
     </div>
   );
 }
