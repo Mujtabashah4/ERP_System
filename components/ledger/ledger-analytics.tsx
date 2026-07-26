@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -17,55 +16,7 @@ import {
 } from "recharts";
 import { formatPkr } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-// Recharts renders `fill`/`stroke` as plain SVG presentation attributes, not
-// CSS properties — `var(--token)` only resolves inside an actual style
-// context, so passing it straight to `fill`/`stroke` silently renders
-// nothing. Resolve the design tokens to their computed values once on
-// mount instead. Fallbacks match :root's light-theme values so there's no
-// flash of missing color before the effect runs; they self-correct for
-// dark mode once resolved.
-const THEME_TOKENS = [
-  "--income",
-  "--expense",
-  "--chart-1",
-  "--chart-2",
-  "--chart-3",
-  "--chart-4",
-  "--chart-5",
-  "--muted-foreground",
-] as const;
-
-const FALLBACK_COLORS: Record<(typeof THEME_TOKENS)[number], string> = {
-  "--income": "oklch(42.4% 0.087 156.6)",
-  "--expense": "oklch(57.0% 0.137 42.1)",
-  "--chart-1": "oklch(48% 0.09 156.6)",
-  "--chart-2": "oklch(68% 0.15 73.1)",
-  "--chart-3": "oklch(57% 0.137 42.1)",
-  "--chart-4": "oklch(55% 0.09 220)",
-  "--chart-5": "oklch(40% 0.06 50)",
-  "--muted-foreground": "oklch(50.6% 0.019 79.3)",
-};
-
-function useThemeColors() {
-  const [colors, setColors] = useState(FALLBACK_COLORS);
-
-  useEffect(() => {
-    const styles = getComputedStyle(document.documentElement);
-    const resolved = { ...FALLBACK_COLORS };
-    for (const token of THEME_TOKENS) {
-      const value = styles.getPropertyValue(token).trim();
-      if (value) resolved[token] = value;
-    }
-    // Reading getComputedStyle is a genuine external-system read (the
-    // rendered DOM/CSSOM), not state derived from props — the textbook
-    // correct use of an effect, unlike deriving state from other state.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setColors(resolved);
-  }, []);
-
-  return colors;
-}
+import { useThemeColors, type ThemeToken } from "@/components/charts/use-theme-colors";
 
 export type LedgerAnalyticsData = {
   monthLabel: string;
@@ -83,11 +34,8 @@ function shortMonth(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-PK", { month: "short", timeZone: "UTC" });
 }
 
-function paymentColor(
-  method: string,
-  colors: Record<(typeof THEME_TOKENS)[number], string>
-): string {
-  const byMethod: Record<string, (typeof THEME_TOKENS)[number]> = {
+function paymentColor(method: string, colors: Record<ThemeToken, string>): string {
+  const byMethod: Record<string, ThemeToken> = {
     cash: "--chart-1",
     bank: "--chart-4",
     jazzcash: "--chart-2",
@@ -216,8 +164,22 @@ export function LedgerAnalytics({ data }: { data: LedgerAnalyticsData }) {
                 labelFormatter={dayLabelFormatter as never}
                 formatter={currencyFormatter as never}
               />
-              <Line type="monotone" dataKey="income" stroke={colors["--income"]} strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="expense" stroke={colors["--expense"]} strokeWidth={2} dot={false} />
+              <Line
+                type="monotone"
+                dataKey="income"
+                stroke={colors["--income"]}
+                strokeWidth={2}
+                dot={false}
+                isAnimationActive={false}
+              />
+              <Line
+                type="monotone"
+                dataKey="expense"
+                stroke={colors["--expense"]}
+                strokeWidth={2}
+                dot={false}
+                isAnimationActive={false}
+              />
             </LineChart>
           </ResponsiveContainer>
         </CardContent>
@@ -237,8 +199,8 @@ export function LedgerAnalytics({ data }: { data: LedgerAnalyticsData }) {
                 labelFormatter={monthLabelFormatter as never}
                 formatter={currencyFormatter as never}
               />
-              <Bar dataKey="income" fill={colors["--income"]} radius={[4, 4, 0, 0]} />
-              <Bar dataKey="expense" fill={colors["--expense"]} radius={[4, 4, 0, 0]} />
+              <Bar dataKey="income" fill={colors["--income"]} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="expense" fill={colors["--expense"]} radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>

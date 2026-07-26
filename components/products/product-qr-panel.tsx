@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
-import { productUrl, qrDataUrl, stickerSvg, stickerPngBlob, downloadBlob } from "@/lib/qr";
+import { productUrl, qrDataUrl, stickerSvg, stickerPngBlob } from "@/lib/qr";
+import { downloadBlob } from "@/lib/download";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
