@@ -27,7 +27,7 @@ type Category = {
   usageRank: number;
 };
 
-const PAYMENT_METHODS = [
+export const PAYMENT_METHODS = [
   { value: "cash", label: "Cash" },
   { value: "bank", label: "Bank" },
   { value: "jazzcash", label: "JazzCash" },

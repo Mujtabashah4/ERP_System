@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LedgerEntryForm } from "@/components/ledger/ledger-entry-form";
 import { LedgerEntriesList, type LedgerEntryRow } from "@/components/ledger/ledger-entries-list";
 import { LedgerAnalytics, type LedgerAnalyticsData } from "@/components/ledger/ledger-analytics";
+import { LedgerFilters } from "@/components/ledger/ledger-filters";
 
 export type LedgerTab = LedgerView | "analytics";
 
@@ -33,6 +34,8 @@ export function LedgerPageClient({
   canWrite,
   canVoid,
   analytics,
+  filterCategories,
+  enteredByOptions,
 }: {
   tab: LedgerTab;
   referenceDate: string;
@@ -42,6 +45,8 @@ export function LedgerPageClient({
   canWrite: boolean;
   canVoid: boolean;
   analytics?: LedgerAnalyticsData;
+  filterCategories?: { id: string; name: string }[];
+  enteredByOptions?: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const [addOpen, setAddOpen] = useState(false);
@@ -127,6 +132,8 @@ export function LedgerPageClient({
         analytics ? <LedgerAnalytics data={analytics} /> : null
       ) : (
         <>
+          <LedgerFilters categories={filterCategories ?? []} enteredByOptions={enteredByOptions ?? []} />
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Card>
               <CardContent className="flex flex-col gap-1">

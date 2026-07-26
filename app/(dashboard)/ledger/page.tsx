@@ -2,17 +2,31 @@ import { requireUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { getPeriodRange, todayKarachi, type LedgerView } from "@/lib/ledger-period";
+import { parseLedgerFilters } from "@/lib/ledger-filters";
 import { LedgerPageClient, type LedgerTab } from "@/components/ledger/ledger-page-client";
+
+type LedgerSearchParams = {
+  view?: string;
+  date?: string;
+  category?: string;
+  method?: string;
+  enteredBy?: string;
+  minAmount?: string;
+  maxAmount?: string;
+  q?: string;
+};
 
 export default async function LedgerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; date?: string }>;
+  searchParams: Promise<LedgerSearchParams>;
 }) {
   const user = await requireUser();
-  const { view: rawView, date: rawDate } = await searchParams;
+  const rawParams = await searchParams;
+  const { view: rawView, date: rawDate } = rawParams;
   const tab: LedgerTab = rawView === "analytics" ? "analytics" : (["day", "week", "month", "year"].includes(rawView ?? "") ? (rawView as LedgerView) : "day");
   const referenceDate = rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayKarachi();
+  const filters = parseLedgerFilters(rawParams);
 
   const supabase = await createClient();
   const canWrite = hasPermission(user.role, "ledger.write");
@@ -83,15 +97,40 @@ export default async function LedgerPage({
   }
 
   const { start, end } = getPeriodRange(tab, referenceDate);
-  const { data: entries } = await supabase
+  let entriesQuery = supabase
     .from("ledger_entries")
     .select(
       "id, entry_date, kind, amount, payment_method, party, description, is_voided, void_reason, source, ledger_categories(name, color), profiles!entered_by(full_name), voided_by_profile:profiles!voided_by(full_name)"
     )
     .gte("entry_date", start)
-    .lt("entry_date", end)
-    .order("entry_date", { ascending: tab === "day" })
-    .order("created_at", { ascending: tab === "day" });
+    .lt("entry_date", end);
+
+  if (filters.categoryId) entriesQuery = entriesQuery.eq("category_id", filters.categoryId);
+  if (filters.method) entriesQuery = entriesQuery.eq("payment_method", filters.method);
+  if (filters.enteredBy) entriesQuery = entriesQuery.eq("entered_by", filters.enteredBy);
+  if (filters.minAmount !== undefined) entriesQuery = entriesQuery.gte("amount", filters.minAmount);
+  if (filters.maxAmount !== undefined) entriesQuery = entriesQuery.lte("amount", filters.maxAmount);
+  if (filters.q) {
+    const safeQ = filters.q.replace(/[,()%]/g, "");
+    entriesQuery = entriesQuery.or(`party.ilike.%${safeQ}%,description.ilike.%${safeQ}%`);
+  }
+
+  const [{ data: entries }, { data: enteredByRows }] = await Promise.all([
+    entriesQuery
+      .order("entry_date", { ascending: tab === "day" })
+      .order("created_at", { ascending: tab === "day" }),
+    supabase.from("ledger_entries").select("entered_by, profiles!entered_by(full_name)").limit(1000),
+  ]);
+
+  const enteredByOptions = Array.from(
+    new Map((enteredByRows ?? []).map((r) => [r.entered_by, r.profiles?.full_name ?? "Unknown"])).entries()
+  )
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const filterCategories = categoriesWithRank
+    .map((c) => ({ id: c.id, name: c.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <LedgerPageClient
@@ -102,6 +141,8 @@ export default async function LedgerPage({
       entries={entries ?? []}
       canWrite={canWrite}
       canVoid={canVoid}
+      filterCategories={filterCategories}
+      enteredByOptions={enteredByOptions}
     />
   );
 }
