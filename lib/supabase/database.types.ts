@@ -135,6 +135,62 @@ export type Database = {
           },
         ]
       }
+      customers: {
+        Row: {
+          address: string | null
+          city: string | null
+          cnic: string | null
+          created_at: string
+          created_by: string | null
+          customer_type: string
+          deleted_at: string | null
+          district: string | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          cnic?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_type?: string
+          deleted_at?: string | null
+          district?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          cnic?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_type?: string
+          deleted_at?: string | null
+          district?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customers_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employees: {
         Row: {
           address: string | null
