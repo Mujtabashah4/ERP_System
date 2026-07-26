@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatPkr } from "@/lib/format";
@@ -19,6 +20,7 @@ export default async function LoansReportPage({
   searchParams: Promise<{ employee_id?: string }>;
 }) {
   const user = await requirePermission("reports.read");
+  const t = await getTranslations("Reports");
   const { employee_id } = await searchParams;
 
   const supabase = await createClient();
@@ -77,8 +79,8 @@ export default async function LoansReportPage({
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="font-display text-4xl text-primary">Loan statement</h1>
-        <p className="text-muted-foreground">Full loan and repayment history for one employee.</p>
+        <h1 className="font-display text-4xl text-primary">{t("loans.title")}</h1>
+        <p className="text-muted-foreground">{t("loans.description")}</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -97,21 +99,21 @@ export default async function LoansReportPage({
 
       {!selectedEmployee ? (
         <p className="text-sm text-muted-foreground">
-          {employeesWithLoans.length === 0 ? "No employees have any loans yet." : "Choose an employee above."}
+          {employeesWithLoans.length === 0 ? t("loans.noEmployeesWithLoans") : t("loans.chooseEmployee")}
         </p>
       ) : (
         <>
           <div className="flex flex-wrap gap-4">
             <div className="rounded-lg border border-border bg-card p-3">
-              <p className="text-xs text-muted-foreground">Total principal</p>
+              <p className="text-xs text-muted-foreground">{t("loans.stats.totalPrincipal")}</p>
               <p className="text-xl font-medium">{formatPkr(totalPrincipal)}</p>
             </div>
             <div className="rounded-lg border border-border bg-card p-3">
-              <p className="text-xs text-muted-foreground">Total repaid</p>
+              <p className="text-xs text-muted-foreground">{t("loans.stats.totalRepaid")}</p>
               <p className="text-xl font-medium">{formatPkr(totalRepaid)}</p>
             </div>
             <div className="rounded-lg border border-border bg-card p-3">
-              <p className="text-xs text-muted-foreground">Outstanding</p>
+              <p className="text-xs text-muted-foreground">{t("loans.stats.outstanding")}</p>
               <p className="text-xl font-medium">{formatPkr(totalOutstanding)}</p>
             </div>
           </div>
@@ -120,11 +122,11 @@ export default async function LoansReportPage({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Kind</TableHead>
-                  <TableHead>Issued</TableHead>
-                  <TableHead className="text-right">Principal</TableHead>
-                  <TableHead className="text-right">Outstanding</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{t("loans.loansTable.kind")}</TableHead>
+                  <TableHead>{t("loans.loansTable.issued")}</TableHead>
+                  <TableHead className="text-right">{t("loans.loansTable.principal")}</TableHead>
+                  <TableHead className="text-right">{t("loans.loansTable.outstanding")}</TableHead>
+                  <TableHead>{t("loans.loansTable.status")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -135,7 +137,7 @@ export default async function LoansReportPage({
                     <TableCell className="text-right">{formatPkr(l.principal)}</TableCell>
                     <TableCell className="text-right">{formatPkr(l.outstanding)}</TableCell>
                     <TableCell>
-                      <Badge variant={STATUS_VARIANT[l.status] ?? "default"}>{l.status}</Badge>
+                      <Badge variant={STATUS_VARIANT[l.status] ?? "default"}>{t(`loans.status.${l.status}`)}</Badge>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -147,24 +149,24 @@ export default async function LoansReportPage({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Method</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead className="text-right">Remaining after</TableHead>
+                  <TableHead>{t("loans.repaymentsTable.date")}</TableHead>
+                  <TableHead>{t("loans.repaymentsTable.method")}</TableHead>
+                  <TableHead className="text-right">{t("loans.repaymentsTable.amount")}</TableHead>
+                  <TableHead className="text-right">{t("loans.repaymentsTable.remainingAfter")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {repayments.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center text-muted-foreground">
-                      No repayments recorded.
+                      {t("loans.repaymentsTable.noRepayments")}
                     </TableCell>
                   </TableRow>
                 ) : (
                   repayments.map((r) => (
                     <TableRow key={r.id}>
                       <TableCell>{new Date(r.created_at).toLocaleDateString("en-PK", { dateStyle: "medium" })}</TableCell>
-                      <TableCell>{r.method === "salary_deduction" ? "salary deduction" : r.method}</TableCell>
+                      <TableCell>{r.method === "salary_deduction" ? t("loans.methodSalaryDeduction") : r.method}</TableCell>
                       <TableCell className="text-right">{formatPkr(r.amount)}</TableCell>
                       <TableCell className="text-right">{formatPkr(r.remaining_after)}</TableCell>
                     </TableRow>

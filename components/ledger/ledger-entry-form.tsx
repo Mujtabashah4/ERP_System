@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,12 +29,12 @@ type Category = {
 };
 
 export const PAYMENT_METHODS = [
-  { value: "cash", label: "Cash" },
-  { value: "bank", label: "Bank" },
-  { value: "jazzcash", label: "JazzCash" },
-  { value: "easypaisa", label: "Easypaisa" },
-  { value: "cheque", label: "Cheque" },
-  { value: "credit", label: "Credit" },
+  { value: "cash" },
+  { value: "bank" },
+  { value: "jazzcash" },
+  { value: "easypaisa" },
+  { value: "cheque" },
+  { value: "credit" },
 ] as const;
 
 function todayKarachi(): string {
@@ -49,6 +50,7 @@ export function LedgerEntryForm({
   amountTypoThreshold: number;
   onSaved?: () => void;
 }) {
+  const t = useTranslations("Ledger");
   const [state, formAction, pending] = useActionState(createLedgerEntry, {} as LedgerActionState);
   const [kind, setKind] = useState<"expense" | "income">("expense");
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -86,7 +88,7 @@ export function LedgerEntryForm({
     if (state.error) {
       toast.error(state.error);
     } else if (state.success) {
-      toast.success("Saved — add another or close this dialog.");
+      toast.success(t("form.savedToast"));
       onSaved?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -128,7 +130,7 @@ export function LedgerEntryForm({
               : "border-border text-muted-foreground"
           )}
         >
-          Expense
+          {t("form.expense")}
         </button>
         <button
           type="button"
@@ -143,12 +145,12 @@ export function LedgerEntryForm({
               : "border-border text-muted-foreground"
           )}
         >
-          Income
+          {t("form.income")}
         </button>
       </div>
 
       <Field>
-        <FieldLabel htmlFor="amount">Amount (PKR)</FieldLabel>
+        <FieldLabel htmlFor="amount">{t("form.amountLabel")}</FieldLabel>
         <Input
           id="amount"
           name="amount"
@@ -165,7 +167,7 @@ export function LedgerEntryForm({
       </Field>
 
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-medium text-muted-foreground">Category</span>
+        <span className="text-xs font-medium text-muted-foreground">{t("form.categoryLabel")}</span>
         <div className="flex flex-wrap gap-2">
           {visibleCategories.map((cat) => (
             <button
@@ -189,7 +191,7 @@ export function LedgerEntryForm({
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-medium text-muted-foreground">Payment method</span>
+        <span className="text-xs font-medium text-muted-foreground">{t("form.paymentMethodLabel")}</span>
         <div className="flex flex-wrap gap-2">
           {PAYMENT_METHODS.map((m) => (
             <button
@@ -203,14 +205,14 @@ export function LedgerEntryForm({
                   : "border-border text-foreground hover:bg-muted"
               )}
             >
-              {m.label}
+              {t(`paymentMethods.${m.value}`)}
             </button>
           ))}
         </div>
       </div>
 
       <Field>
-        <FieldLabel htmlFor="entry_date">Date</FieldLabel>
+        <FieldLabel htmlFor="entry_date">{t("form.dateLabel")}</FieldLabel>
         <Input
           id="entry_date"
           type="date"
@@ -225,22 +227,22 @@ export function LedgerEntryForm({
         onClick={() => setShowMore((s) => !s)}
         className="text-left text-xs font-medium text-primary"
       >
-        {showMore ? "Hide details" : "Add party / description / reference"}
+        {showMore ? t("form.hideDetails") : t("form.showMoreDetails")}
       </button>
 
       {showMore ? (
         <div className="flex flex-col gap-3">
           <Field>
-            <FieldLabel htmlFor="party">Party</FieldLabel>
-            <Input id="party" name="party" placeholder="Vendor or customer name" />
+            <FieldLabel htmlFor="party">{t("form.partyLabel")}</FieldLabel>
+            <Input id="party" name="party" placeholder={t("form.partyPlaceholder")} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="description">Description</FieldLabel>
+            <FieldLabel htmlFor="description">{t("form.descriptionLabel")}</FieldLabel>
             <Input id="description" name="description" />
           </Field>
           <Field>
-            <FieldLabel htmlFor="reference_no">Reference no.</FieldLabel>
-            <Input id="reference_no" name="reference_no" placeholder="Bill/receipt number" />
+            <FieldLabel htmlFor="reference_no">{t("form.referenceLabel")}</FieldLabel>
+            <Input id="reference_no" name="reference_no" placeholder={t("form.referencePlaceholder")} />
           </Field>
         </div>
       ) : null}
@@ -253,21 +255,26 @@ export function LedgerEntryForm({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirm large amount</AlertDialogTitle>
+            <AlertDialogTitle>{t("form.confirmLargeAmountTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Rs {Number(pendingLargeAmount?.get("amount") ?? 0).toLocaleString("en-PK")} is unusually
-              large — double-check it isn&apos;t a typo (e.g. an extra zero) before saving.
+              {t("form.confirmLargeAmountDescription", {
+                amount: `Rs ${Number(pendingLargeAmount?.get("amount") ?? 0).toLocaleString("en-PK")}`,
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setPendingLargeAmount(null)}>Fix amount</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmAndSubmitLargeAmount}>It&apos;s correct</AlertDialogAction>
+            <AlertDialogCancel onClick={() => setPendingLargeAmount(null)}>
+              {t("form.fixAmount")}
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={confirmAndSubmitLargeAmount}>
+              {t("form.confirmCorrect")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
       <Button type="submit" disabled={pending || !categoryId} className="h-12 text-base">
-        {pending ? "Saving…" : "Save"}
+        {pending ? t("form.saving") : t("form.save")}
       </Button>
     </form>
   );

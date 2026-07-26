@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AttendanceGrid } from "@/components/attendance/attendance-grid";
@@ -15,6 +16,7 @@ export default async function AttendancePage({
   searchParams: Promise<{ date?: string }>;
 }) {
   await requirePermission("attendance.read");
+  const t = await getTranslations("Attendance");
   const { date } = await searchParams;
   const attDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : todayKarachi();
 
@@ -35,8 +37,8 @@ export default async function AttendancePage({
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="font-display text-4xl text-primary">Attendance</h1>
-        <p className="text-muted-foreground">Mark today, flip the exceptions.</p>
+        <h1 className="font-display text-4xl text-primary">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
       <AttendanceGrid
         attDate={attDate}

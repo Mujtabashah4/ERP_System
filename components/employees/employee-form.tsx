@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,6 +30,7 @@ export function EmployeeForm({
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.fieldErrors ?? {};
   const errorEntries = Object.entries(errors);
+  const t = useTranslations("Employees");
 
   return (
     <form action={formAction} className="flex flex-col gap-8">
@@ -39,7 +41,7 @@ export function EmployeeForm({
       ) : null}
       {errorEntries.length > 0 ? (
         <div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          <p className="font-medium">Couldn&apos;t save — check these fields:</p>
+          <p className="font-medium">{t("saveError")}</p>
           <ul className="list-inside list-disc">
             {errorEntries.map(([field, message]) => (
               <li key={field}>
@@ -53,7 +55,7 @@ export function EmployeeForm({
       <FieldSet>
         <FieldGroup className="sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
           <Field>
-            <FieldLabel htmlFor="emp_code">Employee code</FieldLabel>
+            <FieldLabel htmlFor="emp_code">{t("fields.empCode")}</FieldLabel>
             <Input
               id="emp_code"
               name="emp_code"
@@ -63,25 +65,30 @@ export function EmployeeForm({
             {errors.emp_code ? <FieldError errors={[{ message: errors.emp_code }]} /> : null}
           </Field>
           <Field>
-            <FieldLabel htmlFor="full_name">Full name</FieldLabel>
+            <FieldLabel htmlFor="full_name">{t("fields.fullName")}</FieldLabel>
             <Input id="full_name" name="full_name" defaultValue={employee?.full_name} required />
             {errors.full_name ? <FieldError errors={[{ message: errors.full_name }]} /> : null}
           </Field>
           <Field>
-            <FieldLabel htmlFor="father_name">Father&apos;s name</FieldLabel>
+            <FieldLabel htmlFor="father_name">{t("fields.fatherName")}</FieldLabel>
             <Input id="father_name" name="father_name" defaultValue={employee?.father_name ?? ""} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="cnic">CNIC</FieldLabel>
-            <Input id="cnic" name="cnic" placeholder="12345-1234567-1" defaultValue={employee?.cnic ?? ""} />
+            <FieldLabel htmlFor="cnic">{t("fields.cnic")}</FieldLabel>
+            <Input
+              id="cnic"
+              name="cnic"
+              placeholder={t("cnicFormatPlaceholder")}
+              defaultValue={employee?.cnic ?? ""}
+            />
             {errors.cnic ? <FieldError errors={[{ message: errors.cnic }]} /> : null}
           </Field>
           <Field>
-            <FieldLabel htmlFor="phone">Phone</FieldLabel>
+            <FieldLabel htmlFor="phone">{t("fields.phone")}</FieldLabel>
             <Input id="phone" name="phone" defaultValue={employee?.phone ?? ""} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="emergency_contact">Emergency contact</FieldLabel>
+            <FieldLabel htmlFor="emergency_contact">{t("fields.emergencyContact")}</FieldLabel>
             <Input
               id="emergency_contact"
               name="emergency_contact"
@@ -90,7 +97,7 @@ export function EmployeeForm({
           </Field>
         </FieldGroup>
         <Field>
-          <FieldLabel htmlFor="address">Address</FieldLabel>
+          <FieldLabel htmlFor="address">{t("fields.address")}</FieldLabel>
           <Textarea id="address" name="address" defaultValue={employee?.address ?? ""} rows={2} />
         </Field>
       </FieldSet>
@@ -98,16 +105,16 @@ export function EmployeeForm({
       <FieldSet>
         <FieldGroup className="sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
           <Field>
-            <FieldLabel htmlFor="designation">Designation</FieldLabel>
+            <FieldLabel htmlFor="designation">{t("fields.designation")}</FieldLabel>
             <Input id="designation" name="designation" defaultValue={employee?.designation} required />
             {errors.designation ? <FieldError errors={[{ message: errors.designation }]} /> : null}
           </Field>
           <Field>
-            <FieldLabel htmlFor="department">Department</FieldLabel>
+            <FieldLabel htmlFor="department">{t("fields.department")}</FieldLabel>
             <Input id="department" name="department" defaultValue={employee?.department ?? ""} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="date_joined">Date joined</FieldLabel>
+            <FieldLabel htmlFor="date_joined">{t("fields.dateJoined")}</FieldLabel>
             <Input
               id="date_joined"
               name="date_joined"
@@ -118,16 +125,16 @@ export function EmployeeForm({
             {errors.date_joined ? <FieldError errors={[{ message: errors.date_joined }]} /> : null}
           </Field>
           <Field>
-            <FieldLabel htmlFor="employment_status">Status</FieldLabel>
+            <FieldLabel htmlFor="employment_status">{t("fields.status")}</FieldLabel>
             <Select name="employment_status" defaultValue={employee?.employment_status ?? "active"}>
               <SelectTrigger id="employment_status" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="on_leave">On leave</SelectItem>
-                <SelectItem value="terminated">Terminated</SelectItem>
-                <SelectItem value="resigned">Resigned</SelectItem>
+                <SelectItem value="active">{t("status.active")}</SelectItem>
+                <SelectItem value="on_leave">{t("status.onLeave")}</SelectItem>
+                <SelectItem value="terminated">{t("status.terminated")}</SelectItem>
+                <SelectItem value="resigned">{t("status.resigned")}</SelectItem>
               </SelectContent>
             </Select>
           </Field>
@@ -137,21 +144,19 @@ export function EmployeeForm({
       <FieldSet>
         <FieldGroup className="sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
           <Field>
-            <FieldLabel htmlFor="salary_type">Salary type</FieldLabel>
+            <FieldLabel htmlFor="salary_type">{t("fields.salaryType")}</FieldLabel>
             <Select name="salary_type" defaultValue={employee?.salary_type ?? "monthly"}>
               <SelectTrigger id="salary_type" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="monthly">Monthly</SelectItem>
-                <SelectItem value="daily">Daily</SelectItem>
+                <SelectItem value="monthly">{t("salaryTypeOptions.monthly")}</SelectItem>
+                <SelectItem value="daily">{t("salaryTypeOptions.daily")}</SelectItem>
               </SelectContent>
             </Select>
           </Field>
           <Field>
-            <FieldLabel htmlFor="base_salary">
-              Base salary (PKR — monthly amount, or daily rate for daily-wage)
-            </FieldLabel>
+            <FieldLabel htmlFor="base_salary">{t("fields.baseSalaryHint")}</FieldLabel>
             <Input
               id="base_salary"
               name="base_salary"
@@ -164,7 +169,7 @@ export function EmployeeForm({
             {errors.base_salary ? <FieldError errors={[{ message: errors.base_salary }]} /> : null}
           </Field>
           <Field>
-            <FieldLabel htmlFor="standard_monthly_days">Standard monthly days</FieldLabel>
+            <FieldLabel htmlFor="standard_monthly_days">{t("fields.standardMonthlyDays")}</FieldLabel>
             <Input
               id="standard_monthly_days"
               name="standard_monthly_days"
@@ -175,7 +180,7 @@ export function EmployeeForm({
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="standard_daily_hours">Standard daily hours</FieldLabel>
+            <FieldLabel htmlFor="standard_daily_hours">{t("fields.standardDailyHours")}</FieldLabel>
             <Input
               id="standard_daily_hours"
               name="standard_daily_hours"
@@ -187,7 +192,7 @@ export function EmployeeForm({
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="overtime_multiplier">Overtime multiplier</FieldLabel>
+            <FieldLabel htmlFor="overtime_multiplier">{t("fields.overtimeMultiplier")}</FieldLabel>
             <Input
               id="overtime_multiplier"
               name="overtime_multiplier"
@@ -202,13 +207,13 @@ export function EmployeeForm({
       </FieldSet>
 
       <Field>
-        <FieldLabel htmlFor="notes">Notes</FieldLabel>
+        <FieldLabel htmlFor="notes">{t("fields.notes")}</FieldLabel>
         <Textarea id="notes" name="notes" defaultValue={employee?.notes ?? ""} rows={3} />
       </Field>
 
       <div className="flex gap-3">
         <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : employee ? "Save changes" : "Add employee"}
+          {pending ? t("saving") : employee ? t("saveChanges") : t("addEmployeeSubmit")}
         </Button>
       </div>
     </form>

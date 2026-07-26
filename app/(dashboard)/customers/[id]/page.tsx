@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Pencil } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
@@ -35,6 +36,7 @@ export default async function CustomerDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const user = await requireUser();
+  const t = await getTranslations("Customers");
   const { id } = await params;
   const supabase = await createClient();
 
@@ -64,7 +66,9 @@ export default async function CustomerDetailPage({
         <div>
           <div className="flex items-center gap-3">
             <h1 className="font-display text-4xl text-primary">{customer.name}</h1>
-            <Badge variant={TYPE_VARIANT[customer.customer_type] ?? "outline"}>{customer.customer_type}</Badge>
+            <Badge variant={TYPE_VARIANT[customer.customer_type] ?? "outline"}>
+              {t(`type.${customer.customer_type}`)}
+            </Badge>
           </div>
           <p className="text-muted-foreground">
             {[customer.phone, [customer.city, customer.district].filter(Boolean).join(", ")]
@@ -76,7 +80,7 @@ export default async function CustomerDetailPage({
           <Button asChild variant="outline">
             <Link href={`/customers/${id}/edit`}>
               <Pencil className="size-4" />
-              Edit
+              {t("edit")}
             </Link>
           </Button>
         ) : null}
@@ -84,29 +88,29 @@ export default async function CustomerDetailPage({
 
       <Tabs defaultValue="details">
         <TabsList>
-          <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="bookings">Bookings</TabsTrigger>
-          {canSeeAudit ? <TabsTrigger value="history">History</TabsTrigger> : null}
+          <TabsTrigger value="details">{t("tabs.details")}</TabsTrigger>
+          <TabsTrigger value="bookings">{t("tabs.bookings")}</TabsTrigger>
+          {canSeeAudit ? <TabsTrigger value="history">{t("tabs.history")}</TabsTrigger> : null}
         </TabsList>
 
         <TabsContent value="details" className="flex flex-col gap-4">
           <Card>
             <CardHeader>
-              <CardTitle>Contact</CardTitle>
+              <CardTitle>{t("contactTitle")}</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              <Field label="Phone" value={customer.phone} />
-              <Field label="CNIC" value={customer.cnic} />
-              <Field label="City" value={customer.city} />
-              <Field label="District" value={customer.district} />
-              <Field label="Address" value={customer.address} />
+              <Field label={t("fields.phone")} value={customer.phone} />
+              <Field label={t("fields.cnic")} value={customer.cnic} />
+              <Field label={t("fields.city")} value={customer.city} />
+              <Field label={t("fields.district")} value={customer.district} />
+              <Field label={t("fields.address")} value={customer.address} />
             </CardContent>
           </Card>
 
           {customer.notes ? (
             <Card>
               <CardHeader>
-                <CardTitle>Notes</CardTitle>
+                <CardTitle>{t("notesTitle")}</CardTitle>
               </CardHeader>
               <CardContent className="text-sm whitespace-pre-wrap">{customer.notes}</CardContent>
             </Card>
@@ -115,14 +119,14 @@ export default async function CustomerDetailPage({
 
         <TabsContent value="bookings" className="flex flex-col gap-4">
           {!canSeeBookings ? (
-            <EmptyModuleNotice text="You don't have permission to view bookings." />
+            <EmptyModuleNotice text={t("bookingsNoPermission")} />
           ) : (bookings ?? []).length === 0 ? (
-            <EmptyModuleNotice text="No bookings yet." />
+            <EmptyModuleNotice text={t("noBookingsYet")} />
           ) : (
             <>
               <Card>
                 <CardContent className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Total booked, all time</span>
+                  <span className="text-sm text-muted-foreground">{t("totalBookedAllTime")}</span>
                   <span className="text-lg font-semibold">{formatPkr(bookingTotal)}</span>
                 </CardContent>
               </Card>
@@ -136,7 +140,7 @@ export default async function CustomerDetailPage({
                     <span className="flex items-center gap-2">
                       <span className="font-medium">{b.booking_no}</span>
                       <Badge variant={BOOKING_STATUS_VARIANT[b.status] ?? "outline"}>
-                        {b.status.replace("_", " ")}
+                        {t(`bookingStatus.${b.status}`)}
                       </Badge>
                     </span>
                     <span className="flex items-center gap-3 text-muted-foreground">

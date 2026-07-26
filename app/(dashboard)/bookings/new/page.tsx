@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { BookingForm } from "@/components/bookings/booking-form";
@@ -5,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function NewBookingPage() {
   await requirePermission("bookings.write");
+  const t = await getTranslations("Bookings");
   const supabase = await createClient();
 
   const [{ data: customers }, { data: products }] = await Promise.all([
@@ -19,12 +21,12 @@ export default async function NewBookingPage() {
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="font-display text-4xl text-primary">New Booking</h1>
-        <p className="text-muted-foreground">Customer, products, scheme, advance — one screen, one save.</p>
+        <h1 className="font-display text-4xl text-primary">{t("newBooking")}</h1>
+        <p className="text-muted-foreground">{t("newBookingSubtitle")}</p>
       </div>
       <Card className="max-w-3xl">
         <CardHeader>
-          <CardTitle>Details</CardTitle>
+          <CardTitle>{t("detailsTitle")}</CardTitle>
         </CardHeader>
         <CardContent>
           <BookingForm customers={customers ?? []} products={products ?? []} />

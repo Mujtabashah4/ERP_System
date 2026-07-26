@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ExportDataButton } from "@/components/settings/export-data-button";
@@ -10,6 +11,7 @@ function formatMb(bytes: number): string {
 }
 
 export async function DataTab() {
+  const t = await getTranslations("Settings");
   const supabase = await createClient();
   const { data: dbSizeBytes } = await supabase.rpc("get_db_size");
   const used = dbSizeBytes ?? 0;
@@ -20,11 +22,11 @@ export async function DataTab() {
     <div className="flex flex-col gap-4">
       <Card>
         <CardHeader>
-          <CardTitle>Export</CardTitle>
+          <CardTitle>{t("data.exportTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <p className="text-sm text-muted-foreground">
-            Every table as CSV, zipped — your data, portable anytime.
+            {t("data.exportDescription")}
           </p>
           <ExportDataButton />
         </CardContent>
@@ -32,7 +34,7 @@ export async function DataTab() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Storage usage</CardTitle>
+          <CardTitle>{t("data.storageTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
@@ -42,21 +44,19 @@ export async function DataTab() {
             />
           </div>
           <p className="text-sm text-muted-foreground">
-            {formatMb(used)} of {formatMb(BUDGET_BYTES)} used (Supabase free-tier budget)
-            {overAlert ? " — approaching the limit, consider Supabase Pro." : ""}
+            {t("data.storageUsage", { used: formatMb(used), total: formatMb(BUDGET_BYTES) })}
+            {overAlert ? t("data.storageAlert") : ""}
           </p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Backups</CardTitle>
+          <CardTitle>{t("data.backupsTitle")}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Automated weekly backups aren&apos;t configured for this environment yet — set up the
-            GitHub Actions workflow from the spec (§12.4) once this project has a production
-            deployment.
+            {t("data.backupsNotice")}
           </p>
         </CardContent>
       </Card>

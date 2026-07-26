@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Check, Package, ScanLine } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline"> = {
 };
 
 export function ProductGrid({ products }: { products: ProductRow[] }) {
+  const t = useTranslations("Products");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
@@ -58,7 +60,7 @@ export function ProductGrid({ products }: { products: ProductRow[] }) {
   if (products.length === 0) {
     return (
       <p className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-        No products yet.
+        {t("emptyState")}
       </p>
     );
   }
@@ -67,7 +69,7 @@ export function ProductGrid({ products }: { products: ProductRow[] }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Input
-          placeholder="Search by name, SKU, or category"
+          placeholder={t("searchPlaceholder")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="max-w-sm"
@@ -76,7 +78,7 @@ export function ProductGrid({ products }: { products: ProductRow[] }) {
           <>
             <PrintQrSheetButton products={selectedProducts} />
             <Button type="button" variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
-              Clear selection
+              {t("clearSelection")}
             </Button>
           </>
         ) : null}
@@ -107,14 +109,14 @@ export function ProductGrid({ products }: { products: ProductRow[] }) {
                       "absolute top-1.5 left-1.5 flex size-5 items-center justify-center rounded border bg-white/90",
                       isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border"
                     )}
-                    aria-label={isSelected ? "Deselect for QR sheet" : "Select for QR sheet"}
+                    aria-label={isSelected ? t("deselectForQr") : t("selectForQr")}
                   >
                     {isSelected ? <Check className="size-3.5" /> : null}
                   </button>
                 </div>
                 <CardContent className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant={STATUS_VARIANT[p.status] ?? "outline"}>{p.status}</Badge>
+                    <Badge variant={STATUS_VARIANT[p.status] ?? "outline"}>{t(`status.${p.status}`)}</Badge>
                     {p.qr_scan_count > 0 ? (
                       <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
                         <ScanLine className="size-3" />
@@ -127,7 +129,7 @@ export function ProductGrid({ products }: { products: ProductRow[] }) {
                     {p.sku} · {p.category}
                   </div>
                   <Badge variant={lowStock ? "destructive" : "outline"} className="w-fit">
-                    stock: {p.stock_qty}
+                    {t("stockBadge", { qty: p.stock_qty })}
                   </Badge>
                 </CardContent>
               </Card>

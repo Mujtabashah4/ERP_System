@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -11,6 +12,7 @@ const FILTER_KEYS = ["table", "user", "from", "to", "record"] as const;
 export function AuditFilters({ users }: { users: { id: string; name: string }[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("Audit");
 
   function setParam(key: string, value: string | null) {
     const params = new URLSearchParams(searchParams.toString());
@@ -30,13 +32,13 @@ export function AuditFilters({ users }: { users: { id: string; name: string }[] 
     <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-3">
       <Select value={searchParams.get("table") ?? "all"} onValueChange={(v) => setParam("table", v === "all" ? null : v)}>
         <SelectTrigger size="sm" className="w-44">
-          <SelectValue placeholder="Table" />
+          <SelectValue placeholder={t("filters.tablePlaceholder")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All tables</SelectItem>
-          {AUDITED_TABLES.map((t) => (
-            <SelectItem key={t.value} value={t.value}>
-              {t.label}
+          <SelectItem value="all">{t("filters.allTables")}</SelectItem>
+          {AUDITED_TABLES.map((table) => (
+            <SelectItem key={table.value} value={table.value}>
+              {t(`tables.${table.value}`)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -44,10 +46,10 @@ export function AuditFilters({ users }: { users: { id: string; name: string }[] 
 
       <Select value={searchParams.get("user") ?? "all"} onValueChange={(v) => setParam("user", v === "all" ? null : v)}>
         <SelectTrigger size="sm" className="w-40">
-          <SelectValue placeholder="User" />
+          <SelectValue placeholder={t("filters.userPlaceholder")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Anyone</SelectItem>
+          <SelectItem value="all">{t("filters.anyone")}</SelectItem>
           {users.map((u) => (
             <SelectItem key={u.id} value={u.id}>
               {u.name}
@@ -61,17 +63,17 @@ export function AuditFilters({ users }: { users: { id: string; name: string }[] 
         value={searchParams.get("from") ?? ""}
         onChange={(e) => setParam("from", e.target.value || null)}
         className="w-40"
-        aria-label="From date"
+        aria-label={t("filters.fromDateLabel")}
       />
       <Input
         type="date"
         value={searchParams.get("to") ?? ""}
         onChange={(e) => setParam("to", e.target.value || null)}
         className="w-40"
-        aria-label="To date"
+        aria-label={t("filters.toDateLabel")}
       />
       <Input
-        placeholder="Record ID"
+        placeholder={t("filters.recordIdPlaceholder")}
         defaultValue={searchParams.get("record") ?? ""}
         onBlur={(e) => setParam("record", e.target.value || null)}
         className="w-40"
@@ -79,7 +81,7 @@ export function AuditFilters({ users }: { users: { id: string; name: string }[] 
 
       {hasFilters ? (
         <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-          Clear
+          {t("filters.clear")}
         </Button>
       ) : null}
     </div>

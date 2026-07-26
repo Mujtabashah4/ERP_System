@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -31,7 +32,21 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "dest
   cancelled: "destructive",
 };
 
+// Maps the snake_case DB status values to the camelCase keys used under the
+// Bookings.status translation namespace.
+const STATUS_KEY: Record<string, string> = {
+  inquiry: "inquiry",
+  confirmed: "confirmed",
+  advance_received: "advanceReceived",
+  in_production: "inProduction",
+  ready: "ready",
+  delivered: "delivered",
+  completed: "completed",
+  cancelled: "cancelled",
+};
+
 export function BookingsList({ bookings }: { bookings: BookingRow[] }) {
+  const t = useTranslations("Bookings");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
 
@@ -48,7 +63,7 @@ export function BookingsList({ bookings }: { bookings: BookingRow[] }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
         <Input
-          placeholder="Search booking # or customer"
+          placeholder={t("searchPlaceholder")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="max-w-sm"
@@ -58,10 +73,10 @@ export function BookingsList({ bookings }: { bookings: BookingRow[] }) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All statuses</SelectItem>
+            <SelectItem value="all">{t("allStatuses")}</SelectItem>
             {BOOKING_STATUSES.map((s) => (
               <SelectItem key={s} value={s}>
-                {s.replace("_", " ")}
+                {t(`status.${STATUS_KEY[s] ?? s}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -72,12 +87,12 @@ export function BookingsList({ bookings }: { bookings: BookingRow[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Booking #</TableHead>
-              <TableHead>Customer</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Booked</TableHead>
-              <TableHead>Expected delivery</TableHead>
-              <TableHead>Total</TableHead>
+              <TableHead>{t("columnBookingNo")}</TableHead>
+              <TableHead>{t("customerLabel")}</TableHead>
+              <TableHead>{t("statusLabel")}</TableHead>
+              <TableHead>{t("columnBooked")}</TableHead>
+              <TableHead>{t("expectedDelivery")}</TableHead>
+              <TableHead>{t("total")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -91,7 +106,9 @@ export function BookingsList({ bookings }: { bookings: BookingRow[] }) {
                   </TableCell>
                   <TableCell>{b.customers?.name ?? "—"}</TableCell>
                   <TableCell>
-                    <Badge variant={STATUS_VARIANT[b.status] ?? "outline"}>{b.status.replace("_", " ")}</Badge>
+                    <Badge variant={STATUS_VARIANT[b.status] ?? "outline"}>
+                      {t(`status.${STATUS_KEY[b.status] ?? b.status}`)}
+                    </Badge>
                   </TableCell>
                   <TableCell>{b.booking_date}</TableCell>
                   <TableCell>{b.expected_delivery ?? "—"}</TableCell>
@@ -101,14 +118,14 @@ export function BookingsList({ bookings }: { bookings: BookingRow[] }) {
             ) : (
               <TableRow>
                 <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                  No bookings yet.
+                  {t("noBookings")}
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
       </div>
-      <p className="text-sm text-muted-foreground">{filtered.length} booking(s)</p>
+      <p className="text-sm text-muted-foreground">{t("bookingCount", { count: filtered.length })}</p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +21,7 @@ export default async function PayrollPage({
   searchParams: Promise<{ month?: string }>;
 }) {
   const user = await requirePermission("payroll.read");
+  const t = await getTranslations("Payroll");
   const { month } = await searchParams;
   const periodMonth = month && /^\d{4}-\d{2}-01$/.test(month) ? month : currentPeriodMonth();
 
@@ -45,8 +47,8 @@ export default async function PayrollPage({
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="font-display text-4xl text-primary">Payroll</h1>
-        <p className="text-muted-foreground">Draft, finalize, and pay one month at a time.</p>
+        <h1 className="font-display text-4xl text-primary">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("description")}</p>
       </div>
 
       <PayrollToolbar

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Document, Page, View, Text, pdf } from "@react-pdf/renderer";
 import { FileDown, Sheet } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { formatPkr } from "@/lib/format";
 import { rowsToCsv } from "@/lib/csv";
@@ -29,35 +30,51 @@ type Totals = {
   net_pay: number;
 };
 
+type Labels = {
+  reportTitle: string;
+  employee: string;
+  earnedBase: string;
+  overtime: string;
+  bonus: string;
+  deduction: string;
+  loanRepay: string;
+  netPay: string;
+  status: string;
+  totalRow: string;
+  statusValues: Record<string, string>;
+  footerText: string;
+};
+
 const COLS = ["22%", "13%", "12%", "11%", "12%", "12%", "13%", "5%"] as const;
+const PAYROLL_STATUS_KEYS = ["draft", "finalized", "paid", "voided"] as const;
 
 function PayrollDocument({
   orgName,
   periodLabel,
   rows,
   totals,
-  generatedBy,
+  labels,
 }: {
   orgName: string;
   periodLabel: string;
   rows: Row[];
   totals: Totals;
-  generatedBy: string;
+  labels: Labels;
 }) {
   return (
     <Document>
       <Page size="A4" orientation="landscape" style={reportPdfStyles.page}>
-        <ReportHeader orgName={orgName} reportTitle="Payroll Register" periodLabel={periodLabel} />
+        <ReportHeader orgName={orgName} reportTitle={labels.reportTitle} periodLabel={periodLabel} />
 
         <View style={reportPdfStyles.tableHeader}>
-          <Text style={{ width: COLS[0] }}>Employee</Text>
-          <Text style={{ width: COLS[1], textAlign: "right" }}>Earned base</Text>
-          <Text style={{ width: COLS[2], textAlign: "right" }}>Overtime</Text>
-          <Text style={{ width: COLS[3], textAlign: "right" }}>Bonus</Text>
-          <Text style={{ width: COLS[4], textAlign: "right" }}>Deduction</Text>
-          <Text style={{ width: COLS[5], textAlign: "right" }}>Loan repay</Text>
-          <Text style={{ width: COLS[6], textAlign: "right" }}>Net pay</Text>
-          <Text style={{ width: COLS[7] }}>Status</Text>
+          <Text style={{ width: COLS[0] }}>{labels.employee}</Text>
+          <Text style={{ width: COLS[1], textAlign: "right" }}>{labels.earnedBase}</Text>
+          <Text style={{ width: COLS[2], textAlign: "right" }}>{labels.overtime}</Text>
+          <Text style={{ width: COLS[3], textAlign: "right" }}>{labels.bonus}</Text>
+          <Text style={{ width: COLS[4], textAlign: "right" }}>{labels.deduction}</Text>
+          <Text style={{ width: COLS[5], textAlign: "right" }}>{labels.loanRepay}</Text>
+          <Text style={{ width: COLS[6], textAlign: "right" }}>{labels.netPay}</Text>
+          <Text style={{ width: COLS[7] }}>{labels.status}</Text>
         </View>
         {rows.map((r) => (
           <View key={r.id} style={reportPdfStyles.tableRow}>
@@ -70,11 +87,11 @@ function PayrollDocument({
             <Text style={{ width: COLS[4], textAlign: "right" }}>{formatPkr(r.deduction_total)}</Text>
             <Text style={{ width: COLS[5], textAlign: "right" }}>{formatPkr(r.loan_repayment)}</Text>
             <Text style={{ width: COLS[6], textAlign: "right" }}>{formatPkr(r.net_pay)}</Text>
-            <Text style={{ width: COLS[7] }}>{r.status}</Text>
+            <Text style={{ width: COLS[7] }}>{labels.statusValues[r.status] ?? r.status}</Text>
           </View>
         ))}
         <View style={reportPdfStyles.totalRow}>
-          <Text style={{ width: COLS[0] }}>Total ({rows.length})</Text>
+          <Text style={{ width: COLS[0] }}>{labels.totalRow}</Text>
           <Text style={{ width: COLS[1], textAlign: "right" }}>{formatPkr(totals.earned_base)}</Text>
           <Text style={{ width: COLS[2], textAlign: "right" }}>{formatPkr(totals.overtime_amount)}</Text>
           <Text style={{ width: COLS[3], textAlign: "right" }}>{formatPkr(totals.bonus_total)}</Text>
@@ -84,7 +101,7 @@ function PayrollDocument({
           <Text style={{ width: COLS[7] }} />
         </View>
 
-        <ReportFooter generatedBy={generatedBy} generatedAt={formatGeneratedAt()} />
+        <ReportFooter text={labels.footerText} />
       </Page>
     </Document>
   );
@@ -104,19 +121,29 @@ export function PayrollReportExport({
   generatedBy: string;
 }) {
   const [pending, setPending] = useState(false);
+  const t = useTranslations("Reports");
   const filenameSafe = periodLabel.replace(/\s+/g, "-").toLowerCase();
 
   async function handlePdf() {
     setPending(true);
     try {
+      const statusValues = Object.fromEntries(PAYROLL_STATUS_KEYS.map((key) => [key, t(`payroll.status.${key}`)]));
+      const labels: Labels = {
+        reportTitle: t("payroll.pdf.title"),
+        employee: t("payroll.pdf.employee"),
+        earnedBase: t("payroll.pdf.earnedBase"),
+        overtime: t("payroll.pdf.overtime"),
+        bonus: t("payroll.pdf.bonus"),
+        deduction: t("payroll.pdf.deduction"),
+        loanRepay: t("payroll.pdf.loanRepay"),
+        netPay: t("payroll.pdf.netPay"),
+        status: t("payroll.pdf.status"),
+        totalRow: t("payroll.pdf.totalRow", { count: rows.length }),
+        statusValues,
+        footerText: t("pdfKit.generatedBy", { generatedBy, generatedAt: formatGeneratedAt() }),
+      };
       const blob = await pdf(
-        <PayrollDocument
-          orgName={orgName}
-          periodLabel={periodLabel}
-          rows={rows}
-          totals={totals}
-          generatedBy={generatedBy}
-        />
+        <PayrollDocument orgName={orgName} periodLabel={periodLabel} rows={rows} totals={totals} labels={labels} />
       ).toBlob();
       downloadBlob(blob, `payroll-register-${filenameSafe}.pdf`);
     } finally {
@@ -144,11 +171,11 @@ export function PayrollReportExport({
     <div className="flex gap-2">
       <Button type="button" variant="outline" onClick={handleCsv} disabled={rows.length === 0}>
         <Sheet className="size-4" />
-        CSV
+        {t("common.csv")}
       </Button>
       <Button type="button" variant="outline" onClick={handlePdf} disabled={pending || rows.length === 0}>
         <FileDown className="size-4" />
-        {pending ? "Generating…" : "PDF"}
+        {pending ? t("common.generating") : t("common.pdf")}
       </Button>
     </div>
   );

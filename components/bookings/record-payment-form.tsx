@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { recordPayment } from "@/lib/actions/bookings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 const METHODS = ["cash", "bank", "jazzcash", "easypaisa", "cheque"] as const;
 
 export function RecordPaymentForm({ bookingId }: { bookingId: string }) {
+  const t = useTranslations("Bookings");
   const [state, formAction, pending] = useActionState(recordPayment, {});
   const [formKey, setFormKey] = useState(0);
 
@@ -25,18 +27,18 @@ export function RecordPaymentForm({ bookingId }: { bookingId: string }) {
 
   useEffect(() => {
     if (state.error) toast.error(state.error);
-    else if (state.success) toast.success("Payment recorded.");
-  }, [state]);
+    else if (state.success) toast.success(t("paymentRecordedToast"));
+  }, [state, t]);
 
   return (
     <form key={formKey} action={formAction} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="booking_id" value={bookingId} />
       <Field className="w-32">
-        <FieldLabel htmlFor="amount">Amount (PKR)</FieldLabel>
+        <FieldLabel htmlFor="amount">{t("amountLabel")}</FieldLabel>
         <Input id="amount" name="amount" type="number" min="0.01" step="0.01" required />
       </Field>
       <Field className="w-36">
-        <FieldLabel htmlFor="method">Method</FieldLabel>
+        <FieldLabel htmlFor="method">{t("methodLabel")}</FieldLabel>
         <Select name="method" defaultValue="cash">
           <SelectTrigger id="method" className="w-full">
             <SelectValue />
@@ -44,18 +46,18 @@ export function RecordPaymentForm({ bookingId }: { bookingId: string }) {
           <SelectContent>
             {METHODS.map((m) => (
               <SelectItem key={m} value={m}>
-                {m}
+                {t(`paymentMethods.${m}`)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </Field>
       <Field className="flex-1">
-        <FieldLabel htmlFor="pay_note">Note</FieldLabel>
-        <Input id="pay_note" name="note" placeholder="e.g. final payment on delivery" />
+        <FieldLabel htmlFor="pay_note">{t("noteLabel")}</FieldLabel>
+        <Input id="pay_note" name="note" placeholder={t("paymentNotePlaceholder")} />
       </Field>
       <Button type="submit" disabled={pending}>
-        {pending ? "Recording…" : "Record payment"}
+        {pending ? t("recording") : t("recordPayment")}
       </Button>
     </form>
   );

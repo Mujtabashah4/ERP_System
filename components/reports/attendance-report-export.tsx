@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Document, Page, View, Text, pdf } from "@react-pdf/renderer";
 import { FileDown, Sheet } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { rowsToCsv } from "@/lib/csv";
 import { downloadBlob } from "@/lib/download";
@@ -21,6 +22,19 @@ type Row = {
   attendanceRate: number | null;
 };
 
+type Labels = {
+  reportTitle: string;
+  employee: string;
+  present: string;
+  absent: string;
+  halfDay: string;
+  paidLeave: string;
+  unpaidLeave: string;
+  otHours: string;
+  rate: string;
+  footerText: string;
+};
+
 const COLS = ["30%", "10%", "10%", "10%", "10%", "12%", "9%", "9%"] as const;
 
 function rateLabel(rate: number | null): string {
@@ -31,27 +45,27 @@ function AttendanceDocument({
   orgName,
   periodLabel,
   rows,
-  generatedBy,
+  labels,
 }: {
   orgName: string;
   periodLabel: string;
   rows: Row[];
-  generatedBy: string;
+  labels: Labels;
 }) {
   return (
     <Document>
       <Page size="A4" orientation="landscape" style={reportPdfStyles.page}>
-        <ReportHeader orgName={orgName} reportTitle="Attendance Summary" periodLabel={periodLabel} />
+        <ReportHeader orgName={orgName} reportTitle={labels.reportTitle} periodLabel={periodLabel} />
 
         <View style={reportPdfStyles.tableHeader}>
-          <Text style={{ width: COLS[0] }}>Employee</Text>
-          <Text style={{ width: COLS[1], textAlign: "right" }}>Present</Text>
-          <Text style={{ width: COLS[2], textAlign: "right" }}>Absent</Text>
-          <Text style={{ width: COLS[3], textAlign: "right" }}>Half day</Text>
-          <Text style={{ width: COLS[4], textAlign: "right" }}>Paid leave</Text>
-          <Text style={{ width: COLS[5], textAlign: "right" }}>Unpaid leave</Text>
-          <Text style={{ width: COLS[6], textAlign: "right" }}>OT hrs</Text>
-          <Text style={{ width: COLS[7], textAlign: "right" }}>Rate</Text>
+          <Text style={{ width: COLS[0] }}>{labels.employee}</Text>
+          <Text style={{ width: COLS[1], textAlign: "right" }}>{labels.present}</Text>
+          <Text style={{ width: COLS[2], textAlign: "right" }}>{labels.absent}</Text>
+          <Text style={{ width: COLS[3], textAlign: "right" }}>{labels.halfDay}</Text>
+          <Text style={{ width: COLS[4], textAlign: "right" }}>{labels.paidLeave}</Text>
+          <Text style={{ width: COLS[5], textAlign: "right" }}>{labels.unpaidLeave}</Text>
+          <Text style={{ width: COLS[6], textAlign: "right" }}>{labels.otHours}</Text>
+          <Text style={{ width: COLS[7], textAlign: "right" }}>{labels.rate}</Text>
         </View>
         {rows.map((r) => (
           <View key={r.employee_id} style={reportPdfStyles.tableRow}>
@@ -68,7 +82,7 @@ function AttendanceDocument({
           </View>
         ))}
 
-        <ReportFooter generatedBy={generatedBy} generatedAt={formatGeneratedAt()} />
+        <ReportFooter text={labels.footerText} />
       </Page>
     </Document>
   );
@@ -86,13 +100,26 @@ export function AttendanceReportExport({
   generatedBy: string;
 }) {
   const [pending, setPending] = useState(false);
+  const t = useTranslations("Reports");
   const filenameSafe = periodLabel.replace(/\s+/g, "-").toLowerCase();
 
   async function handlePdf() {
     setPending(true);
     try {
+      const labels: Labels = {
+        reportTitle: t("attendance.pdf.title"),
+        employee: t("attendance.pdf.employee"),
+        present: t("attendance.pdf.present"),
+        absent: t("attendance.pdf.absent"),
+        halfDay: t("attendance.pdf.halfDay"),
+        paidLeave: t("attendance.pdf.paidLeave"),
+        unpaidLeave: t("attendance.pdf.unpaidLeave"),
+        otHours: t("attendance.pdf.otHours"),
+        rate: t("attendance.pdf.rate"),
+        footerText: t("pdfKit.generatedBy", { generatedBy, generatedAt: formatGeneratedAt() }),
+      };
       const blob = await pdf(
-        <AttendanceDocument orgName={orgName} periodLabel={periodLabel} rows={rows} generatedBy={generatedBy} />
+        <AttendanceDocument orgName={orgName} periodLabel={periodLabel} rows={rows} labels={labels} />
       ).toBlob();
       downloadBlob(blob, `attendance-summary-${filenameSafe}.pdf`);
     } finally {
@@ -120,11 +147,11 @@ export function AttendanceReportExport({
     <div className="flex gap-2">
       <Button type="button" variant="outline" onClick={handleCsv} disabled={rows.length === 0}>
         <Sheet className="size-4" />
-        CSV
+        {t("common.csv")}
       </Button>
       <Button type="button" variant="outline" onClick={handlePdf} disabled={pending || rows.length === 0}>
         <FileDown className="size-4" />
-        {pending ? "Generating…" : "PDF"}
+        {pending ? t("common.generating") : t("common.pdf")}
       </Button>
     </div>
   );

@@ -54,5 +54,911 @@
     "language": "زبان",
     "english": "انگریزی",
     "urdu": "اردو"
+  },
+  "Employees": {
+    "title": "ملازمین",
+    "description": "تنخواہ کی فہرست میں شامل تمام افراد، فعال ہوں یا نہ ہوں۔",
+    "addEmployee": "ملازم شامل کریں",
+    "addEmployeeSubmit": "ملازم شامل کریں",
+    "loadError": "ملازمین کی فہرست لوڈ نہیں ہو سکی: {message}",
+    "edit": "ترمیم کریں",
+    "editTitle": "{name} میں ترمیم کریں",
+    "identity": "شناختی معلومات",
+    "compensation": "معاوضہ",
+    "deactivate": "غیر فعال کریں",
+    "deactivateDescription": "اس سے آئندہ کے لیے اس ملازم کی حاضری اور تنخواہ روک دی جائے گی۔ ان کی مکمل تاریخ (حاضری، تنخواہ کے ریکارڈ، قرضے) نظر آتی رہے گی — کچھ بھی حذف نہیں ہوگا۔",
+    "deactivateSubmit": "ملازم کو غیر فعال کریں",
+    "deactivating": "غیر فعال کیا جا رہا ہے…",
+    "hidden": "پوشیدہ",
+    "attendanceNotice": "اس ملازم کی حاضری کی تاریخ یہاں دکھائی دے گی جب حاضری ماڈیول تیار ہو جائے گا۔",
+    "salaryNotice": "تنخواہ کے ریکارڈ اور تنخواہ کی پرچیاں یہاں دکھائی دیں گی جب تنخواہ ماڈیول تیار ہو جائے گا۔",
+    "loansNotice": "قرضے اور ایڈوانس کی تاریخ یہاں دکھائی دے گی جب قرضے ماڈیول تیار ہو جائے گا۔",
+    "saveError": "محفوظ نہیں ہو سکا — ان خانوں کو چیک کریں:",
+    "saving": "محفوظ کیا جا رہا ہے…",
+    "saveChanges": "تبدیلیاں محفوظ کریں",
+    "searchPlaceholder": "ملازمین تلاش کریں…",
+    "emptyState": "ابھی تک کوئی ملازم نہیں۔",
+    "employeeCount": "{count} ملازم(ین)",
+    "previous": "پچھلا",
+    "next": "اگلا",
+    "cnicFormatPlaceholder": "12345-1234567-1",
+    "tabs": {
+      "profile": "پروفائل",
+      "attendance": "حاضری",
+      "salary": "تنخواہ کی تاریخ",
+      "loans": "قرضے",
+      "history": "تاریخچہ"
+    },
+    "fields": {
+      "empCode": "ملازم کوڈ",
+      "fullName": "پورا نام",
+      "fatherName": "والد کا نام",
+      "cnic": "شناختی کارڈ نمبر",
+      "phone": "فون نمبر",
+      "emergencyContact": "ہنگامی رابطہ",
+      "address": "پتہ",
+      "designation": "عہدہ",
+      "department": "شعبہ",
+      "dateJoined": "شمولیت کی تاریخ",
+      "dateLeft": "علیحدگی کی تاریخ",
+      "status": "حیثیت",
+      "salaryType": "تنخواہ کی قسم",
+      "baseSalary": "بنیادی تنخواہ",
+      "baseSalaryHint": "بنیادی تنخواہ (روپے — ماہانہ رقم، یا یومیہ اجرت کے لیے یومیہ ریٹ)",
+      "standardMonthlyDays": "معیاری ماہانہ دن",
+      "standardDailyHours": "معیاری یومیہ گھنٹے",
+      "overtimeMultiplier": "اوور ٹائم کا ضرب",
+      "notes": "نوٹس",
+      "reason": "وجہ"
+    },
+    "status": {
+      "active": "فعال",
+      "onLeave": "رخصت پر",
+      "terminated": "برطرف",
+      "resigned": "مستعفی"
+    },
+    "salaryTypeOptions": {
+      "monthly": "ماہانہ",
+      "daily": "یومیہ"
+    },
+    "columns": {
+      "employee": "ملازم",
+      "designation": "عہدہ",
+      "department": "شعبہ",
+      "status": "حیثیت",
+      "cnic": "شناختی کارڈ نمبر",
+      "baseSalary": "بنیادی تنخواہ"
+    }
+  },
+  "Attendance": {
+    "title": "حاضری",
+    "subtitle": "آج کی حاضری لگائیں، مستثنیات درست کریں۔",
+    "presentCount": "{present}/{total} حاضر",
+    "markAllPresent": "سب کو حاضر لگائیں",
+    "save": "محفوظ کریں",
+    "saving": "محفوظ ہو رہا ہے…",
+    "noActiveEmployees": "کوئی فعال ملازم نہیں۔ پہلے ملازمین شامل کریں۔",
+    "otHoursLabel": "اوور ٹائم گھنٹے",
+    "notePlaceholder": "نوٹ (اختیاری)",
+    "savedToast": "{date} کی حاضری محفوظ ہو گئی",
+    "status": {
+      "present": "حاضر",
+      "absent": "غیر حاضر",
+      "halfDay": "آدھا دن",
+      "paidLeave": "بامعاوضہ چھٹی",
+      "unpaidLeave": "بلا معاوضہ چھٹی",
+      "holiday": "تعطیل"
+    }
+  },
+  "Payroll": {
+    "title": "تنخواہ",
+    "description": "ایک وقت میں ایک مہینے کا ڈرافٹ بنائیں، حتمی کریں، اور ادائیگی کریں۔",
+    "table": {
+      "employee": "ملازم",
+      "days": "دن",
+      "otHours": "اوور ٹائم گھنٹے",
+      "gross": "مجموعی",
+      "adjustments": "ایڈجسٹمنٹس",
+      "loan": "قرض",
+      "netPay": "خالص تنخواہ",
+      "status": "حیثیت",
+      "actions": "اقدامات",
+      "daysTooltip": "{present} حاضر، {paidLeave} تنخواہ والی چھٹی",
+      "grossTooltip": "{base} بنیادی + {overtime} اوور ٹائم",
+      "notGenerated": "تیار نہیں ہوا",
+      "noActiveEmployees": "کوئی فعال ملازم نہیں۔",
+      "periodSummary": "مدت: {periodMonth} · حساب کتاب: مجموعی = بنیادی تنخواہ + اوور ٹائم؛ خالص تنخواہ = مجموعی + ایڈجسٹمنٹس − قرض کی قسط۔"
+    },
+    "status": {
+      "draft": "ڈرافٹ",
+      "finalized": "حتمی",
+      "paid": "ادا شدہ",
+      "voided": "کالعدم"
+    },
+    "addAdjustment": {
+      "title": "بونس یا کٹوتی شامل کریں",
+      "description": "یہ صرف اسی رن کی تنخواہ کی تفصیل میں ظاہر ہوگا۔",
+      "kindLabel": "قسم",
+      "kindBonus": "بونس",
+      "kindDeduction": "کٹوتی",
+      "labelLabel": "لیبل",
+      "labelPlaceholder": "مثلاً عید بونس",
+      "amountLabel": "رقم (پاکستانی روپے)",
+      "submit": "شامل کریں",
+      "submitPending": "شامل کیا جا رہا ہے…"
+    },
+    "markPaid": {
+      "trigger": "ادا شدہ نشان زد کریں",
+      "title": "ادا شدہ کے طور پر نشان زد کریں",
+      "description": "خود بخود متعلقہ کھاتہ خرچ اندراج بنائے گا۔",
+      "paymentMethodLabel": "ادائیگی کا طریقہ",
+      "paidDateLabel": "ادائیگی کی تاریخ",
+      "submit": "ادا شدہ نشان زد کریں",
+      "submitPending": "نشان زد کیا جا رہا ہے…"
+    },
+    "paymentMethod": {
+      "cash": "نقد",
+      "bank": "بینک",
+      "jazzcash": "جاز کیش",
+      "easypaisa": "ایزی پیسہ",
+      "cheque": "چیک"
+    },
+    "voidRun": {
+      "trigger": "کالعدم کریں",
+      "title": "اس رن کو کالعدم کریں",
+      "description": "قرض کی کسی بھی قسط کو ریورس کرتا ہے اور اگر ادائیگی ہو چکی ہو تو منسلک کھاتہ اندراج کو کالعدم کرتا ہے۔ اس ملازم کے مہینے کی حاضری کھل جائے گی۔ ریکارڈ ہمیشہ کے لیے نظر آتا رہے گا۔",
+      "reasonLabel": "وجہ",
+      "submit": "کالعدم کریں",
+      "submitPending": "کالعدم کیا جا رہا ہے…"
+    },
+    "toolbar": {
+      "generate": "ڈرافٹس تیار کریں",
+      "generatePending": "تیار کیا جا رہا ہے…",
+      "finalize": "مہینہ حتمی کریں",
+      "finalizePending": "حتمی کیا جا رہا ہے…",
+      "finalizeConfirmTitle": "{month} حتمی کریں؟",
+      "finalizeConfirmDescription": "یہ ہر ڈرافٹ کا اسنیپ شاٹ لیتا ہے، مہینے کی حاضری کو مقفل کرتا ہے، اور قرض کی اقساط درج کرتا ہے۔ اسے صرف بعد میں انفرادی طور پر رنز منسوخ کر کے ہی واپس لیا جا سکتا ہے۔",
+      "cancel": "منسوخ کریں",
+      "confirmFinalize": "حتمی کریں"
+    }
+  },
+  "Loans": {
+    "title": "قرضے اور پیشگیاں",
+    "description": "فعال ملازمین کے بقایا جات کا خلاصہ۔",
+    "issueLoan": "قرض جاری کریں",
+    "loadError": "قرضے لوڈ نہیں ہو سکے: {message}",
+    "emptyState": "ابھی تک کوئی قرض یا پیشگی موجود نہیں۔",
+    "ofAmount": "{amount} میں سے",
+    "status": {
+      "active": "فعال",
+      "paused": "موقوف",
+      "settled": "ادا شدہ",
+      "writtenOff": "معاف شدہ"
+    },
+    "kindLoan": "قرض",
+    "kindAdvance": "پیشگی",
+    "meta": "{empCode} · {kind} · اجراء بتاریخ {date}",
+    "balance": "بقایا رقم",
+    "outstandingOf": "{amount} میں سے باقی",
+    "installmentLine": "قسط: {amount}/ماہانہ، آغاز {date}",
+    "reasonLine": "وجہ: {reason}",
+    "settleEarlyTitle": "قبل از وقت تصفیہ / ادائیگی درج کریں",
+    "repaymentHistoryTitle": "ادائیگیوں کی تاریخ",
+    "viaMethod": "بذریعہ {method}",
+    "remainingAfter": "{amount} باقی",
+    "noRepayments": "ابھی تک کوئی ادائیگی درج نہیں ہوئی۔",
+    "method": {
+      "cash": "نقد",
+      "bank": "بینک",
+      "salaryDeduction": "تنخواہ سے کٹوتی"
+    },
+    "detailsTitle": "تفصیلات",
+    "employeeLabel": "ملازم",
+    "selectEmployeePlaceholder": "ملازم منتخب کریں",
+    "kindLabel": "قسم",
+    "principalLabel": "اصل رقم (روپے)",
+    "installmentLabel": "ماہانہ قسط (روپے)",
+    "startPeriodLabel": "پہلی کٹوتی کا مہینہ",
+    "reasonFieldLabel": "وجہ",
+    "reasonPlaceholder": "مثال کے طور پر عید ایڈوانس",
+    "projected": "تخمینہ: اس قسط پر تقریباً {months} {months, plural, one {مہینے} other {مہینوں}} میں تصفیہ ہو جائے گا۔",
+    "issueSubmit": "جاری کریں",
+    "issueSubmitPending": "جاری ہو رہا ہے…",
+    "repaidPercent": "{percent}% ادا شدہ",
+    "pauseInstallments": "اقساط موقوف کریں",
+    "resumeInstallments": "اقساط بحال کریں",
+    "amountLabel": "رقم (روپے، زیادہ سے زیادہ {max})",
+    "methodLabel": "طریقہ",
+    "recordSubmit": "ادائیگی درج کریں",
+    "recordSubmitPending": "درج ہو رہا ہے…"
+  },
+  "Ledger": {
+    "title": "کھاتہ",
+    "subtitle": "کاروبار کے تمام اخراجات اور آمدنی، ایک ہی جگہ۔",
+    "addEntry": "اندراج شامل کریں",
+    "addEntryDialogTitle": "کھاتے میں اندراج شامل کریں",
+    "unknownUser": "نامعلوم",
+    "tabs": {
+      "day": "دن",
+      "week": "ہفتہ",
+      "month": "مہینہ",
+      "year": "سال",
+      "analytics": "تجزیات"
+    },
+    "totals": {
+      "totalIn": "کل آمد",
+      "totalOut": "کل اخراج",
+      "net": "خالص"
+    },
+    "paymentMethods": {
+      "cash": "نقد",
+      "bank": "بینک",
+      "jazzcash": "جاز کیش",
+      "easypaisa": "ایزی پیسہ",
+      "cheque": "چیک",
+      "credit": "کریڈٹ"
+    },
+    "sourceLabels": {
+      "payroll": "تنخواہ",
+      "loan": "قرض",
+      "booking": "بکنگ"
+    },
+    "filters": {
+      "categoryPlaceholder": "کیٹگری",
+      "allCategories": "تمام کیٹگریز",
+      "methodPlaceholder": "طریقہ",
+      "allMethods": "تمام طریقے",
+      "enteredByPlaceholder": "اندراج کنندہ",
+      "anyone": "کوئی بھی",
+      "minAmountPlaceholder": "کم از کم رقم",
+      "maxAmountPlaceholder": "زیادہ سے زیادہ رقم",
+      "searchPlaceholder": "پارٹی / تفصیل تلاش کریں",
+      "clear": "صاف کریں",
+      "exportCsv": "CSV ایکسپورٹ کریں"
+    },
+    "entries": {
+      "noEntriesPeriod": "اس مدت کے لیے کوئی اندراج نہیں۔",
+      "uncategorized": "غیر درجہ بند",
+      "enteredBy": " · بذریعہ {name}",
+      "balance": "بیلنس {amount}",
+      "voided": "منسوخ شدہ",
+      "void": "منسوخ کریں",
+      "voiding": "منسوخ ہو رہا ہے…",
+      "voidDialogTitle": "یہ اندراج منسوخ کریں",
+      "voidDialogDescription": "کٹی ہوئی تحریر کے ساتھ نظر آتا رہے گا اور آپ کی وجہ منسلک رہے گی — کچھ بھی حذف نہیں ہوتا۔",
+      "reasonLabel": "وجہ"
+    },
+    "form": {
+      "expense": "خرچہ",
+      "income": "آمدنی",
+      "amountLabel": "رقم (PKR)",
+      "categoryLabel": "کیٹگری",
+      "paymentMethodLabel": "ادائیگی کا طریقہ",
+      "dateLabel": "تاریخ",
+      "hideDetails": "تفصیلات چھپائیں",
+      "showMoreDetails": "پارٹی / تفصیل / حوالہ شامل کریں",
+      "partyLabel": "پارٹی",
+      "partyPlaceholder": "وینڈر یا گاہک کا نام",
+      "descriptionLabel": "تفصیل",
+      "referenceLabel": "حوالہ نمبر",
+      "referencePlaceholder": "بل/رسید نمبر",
+      "confirmLargeAmountTitle": "بڑی رقم کی تصدیق کریں",
+      "confirmLargeAmountDescription": "{amount} غیر معمولی طور پر زیادہ ہے — محفوظ کرنے سے پہلے دوبارہ چیک کر لیں کہ یہ ٹائپو (مثلاً ایک اضافی صفر) تو نہیں ہے۔",
+      "fixAmount": "رقم درست کریں",
+      "confirmCorrect": "یہ درست ہے",
+      "saving": "محفوظ ہو رہا ہے…",
+      "save": "محفوظ کریں",
+      "savedToast": "محفوظ ہو گیا — مزید شامل کریں یا یہ ڈائیلاگ بند کریں۔"
+    },
+    "charts": {
+      "categoryBreakdown": "کیٹگری کی تفصیل — اس مہینے",
+      "paymentSplit": "نقد بمقابلہ بینک تقسیم — اس مہینے",
+      "dailyTrend": "یومیہ رجحان — اس مہینے",
+      "monthOverMonth": "ماہ بہ ماہ — گزشتہ 12 مہینے",
+      "noEntriesThisMonth": "اس مہینے ابھی تک کوئی اندراج نہیں۔"
+    }
+  },
+  "Products": {
+    "title": "مصنوعات",
+    "description": "کیٹلاگ، اسٹاک، اور کیو آر کوڈز۔",
+    "scan": "اسکین کریں",
+    "addProduct": "پروڈکٹ شامل کریں",
+    "loadError": "مصنوعات لوڈ نہیں ہو سکیں: {message}",
+    "emptyState": "ابھی تک کوئی مصنوعات نہیں۔",
+    "searchPlaceholder": "نام، ایس کے یو، یا کیٹیگری سے تلاش کریں",
+    "clearSelection": "انتخاب صاف کریں",
+    "selectForQr": "کیو آر شیٹ کے لیے منتخب کریں",
+    "deselectForQr": "کیو آر شیٹ کے انتخاب سے ہٹائیں",
+    "stockBadge": "اسٹاک: {qty}",
+    "printQrSheet": "کیو آر شیٹ پرنٹ کریں ({count})",
+    "generating": "تیار ہو رہا ہے…",
+    "status": {
+      "active": "فعال",
+      "draft": "ڈرافٹ",
+      "discontinued": "بند شدہ"
+    },
+    "detail": {
+      "edit": "ترمیم کریں",
+      "tabDetails": "تفصیلات",
+      "tabQr": "کیو آر اور پرنٹ",
+      "tabHistory": "تاریخ",
+      "overview": "جائزہ",
+      "price": "قیمت",
+      "publicPrice": "عوامی قیمت",
+      "shown": "دکھائی گئی",
+      "hidden": "پوشیدہ",
+      "stock": "اسٹاک",
+      "stockValue": "{qty} (الرٹ ≤ {threshold})",
+      "subsidy": "سبسڈی",
+      "eligible": "اہل",
+      "notEligible": "اہل نہیں",
+      "scans": "اسکینز",
+      "scansValue": "کل {count}",
+      "specs": "خصوصیات",
+      "photos": "تصاویر",
+      "lowStockWarning": "اسٹاک کم اسٹاک کی حد پر یا اس سے نیچے ہے۔",
+      "discontinue": "بند کریں"
+    },
+    "editHeading": "{name} میں ترمیم کریں",
+    "deleteForm": {
+      "description": "یہ پروڈکٹ کو بند شدہ نشان زد کر دے گا اور اسے کیٹلاگ اور عوامی صفحے سے ہٹا دے گا۔ یہ ہر پرانی بکنگ اور رپورٹ میں موجود رہے گا — کچھ بھی حذف نہیں ہوتا۔",
+      "pending": "بند کیا جا رہا ہے…",
+      "submit": "پروڈکٹ بند کریں"
+    },
+    "qrPanel": {
+      "title": "کیو آر کوڈ",
+      "altText": "{sku} کے لیے کیو آر کوڈ",
+      "description": "اسکین کرنے پر عوامی پروڈکٹ صفحہ کھلتا ہے۔ اسٹیکر میں کوڈ کے نیچے ایس کے یو اور نام شامل ہیں، جو 5×5 سینٹی میٹر پرنٹ کے لیے موزوں ہے۔",
+      "downloadSvg": "ایس وی جی ڈاؤن لوڈ کریں",
+      "downloadPng": "پی این جی ڈاؤن لوڈ کریں"
+    },
+    "form": {
+      "saveErrorsHeading": "محفوظ نہیں ہو سکا — یہ خانے چیک کریں:",
+      "sku": "ایس کے یو",
+      "skuPlaceholder": "RK-SS-01",
+      "category": "کیٹیگری",
+      "nameEn": "نام (انگریزی)",
+      "nameUr": "نام (اردو)",
+      "shortDescription": "مختصر تفصیل",
+      "description": "تفصیل",
+      "specKeyPlaceholder": "کام کرنے کی چوڑائی",
+      "specValuePlaceholder": "7 فٹ",
+      "addSpec": "خصوصیت شامل کریں",
+      "price": "قیمت (پی کے آر)",
+      "status": "حالت",
+      "stockQty": "اسٹاک کی مقدار",
+      "lowStockThreshold": "کم اسٹاک کی حد",
+      "showPricePublic": "عوامی صفحے پر قیمت دکھائیں",
+      "subsidyEligible": "سبسڈی کے اہل",
+      "subsidySchemes": "سبسڈی اسکیمیں",
+      "images": "تصاویر ({count}/{max})",
+      "compressing": "کمپریس ہو رہی ہے…",
+      "addPhoto": "تصویر شامل کریں",
+      "saving": "محفوظ ہو رہا ہے…",
+      "save": "پروڈکٹ محفوظ کریں"
+    },
+    "scanPage": {
+      "heading": "پروڈکٹ اسکین کریں",
+      "loadingCamera": "کیمرہ لوڈ ہو رہا ہے…",
+      "invalidCode": "یہ کیو آر کوڈ پروڈکٹ کوڈ نہیں ہے۔",
+      "skuPlaceholder": "یا ایس کے یو ٹائپ کریں (مثلاً RK-P-001)",
+      "lookingUp": "تلاش ہو رہی ہے…",
+      "go": "جائیں"
+    }
+  },
+  "Bookings": {
+    "title": "بکنگز",
+    "subtitle": "ہر آرڈر، انکوائری سے لے کر ڈیلیوری تک۔",
+    "newBooking": "نئی بکنگ",
+    "newBookingSubtitle": "گاہک، مصنوعات، سکیم، ایڈوانس — ایک ہی اسکرین، ایک ہی محفوظ۔",
+    "detailsTitle": "تفصیلات",
+    "loadError": "بکنگز لوڈ نہیں ہو سکیں: {message}",
+    "searchPlaceholder": "بکنگ نمبر یا گاہک تلاش کریں",
+    "allStatuses": "تمام حیثیتیں",
+    "columnBookingNo": "بکنگ نمبر",
+    "columnBooked": "بک کردہ تاریخ",
+    "noBookings": "ابھی تک کوئی بکنگ نہیں۔",
+    "bookingCount": "{count} بکنگز",
+    "status": {
+      "inquiry": "انکوائری",
+      "confirmed": "تصدیق شدہ",
+      "advanceReceived": "ایڈوانس موصول",
+      "inProduction": "پیداوار میں",
+      "ready": "تیار",
+      "delivered": "ڈیلیور شدہ",
+      "completed": "مکمل",
+      "cancelled": "منسوخ"
+    },
+    "statusLabel": "حیثیت",
+    "itemsTitle": "اشیاء",
+    "amountsTitle": "رقوم",
+    "total": "کل رقم",
+    "paid": "ادا شدہ",
+    "balanceDue": "بقایا رقم",
+    "subsidyLabel": "سبسڈی:",
+    "recordPayment": "ادائیگی درج کریں",
+    "paymentsTitle": "ادائیگیاں",
+    "noPaymentsYet": "ابھی تک کوئی ادائیگی درج نہیں کی گئی۔",
+    "timelineTitle": "ٹائم لائن",
+    "createdLabel": "تخلیق کردہ:",
+    "systemLabel": "سسٹم",
+    "customerLabel": "گاہک",
+    "dateLabel": "تاریخ",
+    "subsidySchemeLabel": "سبسڈی سکیم",
+    "subsidySchemeNone": "کوئی نہیں",
+    "subsidyRefLabel": "بیلٹ / الاٹمنٹ نمبر",
+    "bookingDateLabel": "بکنگ کی تاریخ",
+    "expectedDelivery": "متوقع ترسیل",
+    "advanceReceivedLabel": "موصولہ ایڈوانس (PKR)",
+    "notesLabel": "نوٹس",
+    "saving": "محفوظ ہو رہا ہے…",
+    "saveBooking": "بکنگ محفوظ کریں",
+    "pickCustomerError": "گاہک کا نام منتخب کریں یا ٹائپ کریں۔",
+    "unrecognizedProduct": "\"{label}\" ایک تسلیم شدہ پروڈکٹ نہیں ہے۔",
+    "emptyPlaceholder": "(خالی)",
+    "willCreateCustomer": "\"{name}\" کو نئے گاہک کے طور پر شامل کیا جائے گا۔",
+    "customerSearchPlaceholder": "تلاش کریں یا نیا نام ٹائپ کریں",
+    "productsLabel": "مصنوعات",
+    "productSearchPlaceholder": "SKU یا نام سے تلاش کریں",
+    "quantityAriaLabel": "مقدار",
+    "unitPriceLabel": "فی یونٹ قیمت",
+    "addProduct": "پروڈکٹ شامل کریں",
+    "invoiceTitle": "انوائس",
+    "itemColumn": "شے",
+    "qtyColumn": "تعداد",
+    "downloadInvoice": "انوائس ڈاؤن لوڈ کریں",
+    "generating": "تیار ہو رہا ہے…",
+    "statusUpdatedToast": "حیثیت اپ ڈیٹ ہو گئی۔",
+    "noteOptionalLabel": "نوٹ (اختیاری)",
+    "statusNotePlaceholder": "مثلاً گاہک نے وصول کر لیا",
+    "updateStatus": "حیثیت اپ ڈیٹ کریں",
+    "updating": "اپ ڈیٹ ہو رہا ہے…",
+    "amountLabel": "رقم (PKR)",
+    "methodLabel": "طریقہ",
+    "paymentMethods": {
+      "cash": "نقد",
+      "bank": "بینک",
+      "jazzcash": "جاز کیش",
+      "easypaisa": "ایزی پیسہ",
+      "cheque": "چیک"
+    },
+    "noteLabel": "نوٹ",
+    "paymentNotePlaceholder": "مثلاً ترسیل پر حتمی ادائیگی",
+    "recording": "درج ہو رہا ہے…",
+    "paymentRecordedToast": "ادائیگی درج ہو گئی۔"
+  },
+  "Customers": {
+    "title": "گاہک",
+    "description": "کاشتکار، ڈیلرز اور وہ سب جو ہم سے بکنگ کرواتے ہیں۔",
+    "addCustomer": "گاہک شامل کریں",
+    "loadError": "گاہکوں کی فہرست لوڈ نہیں ہو سکی: {message}",
+    "edit": "ترمیم کریں",
+    "editTitle": "{name} میں ترمیم کریں",
+    "tabs": {
+      "details": "تفصیلات",
+      "bookings": "بکنگز",
+      "history": "تاریخچہ"
+    },
+    "contactTitle": "رابطہ",
+    "notesTitle": "نوٹس",
+    "bookingsNoPermission": "آپ کو بکنگز دیکھنے کی اجازت نہیں ہے۔",
+    "noBookingsYet": "ابھی تک کوئی بکنگ نہیں۔",
+    "totalBookedAllTime": "اب تک کی کل بکنگ",
+    "saveErrorHeading": "محفوظ نہیں ہو سکا — ان خانوں کو چیک کریں:",
+    "save": "گاہک محفوظ کریں",
+    "saving": "محفوظ ہو رہا ہے…",
+    "searchPlaceholder": "گاہک تلاش کریں…",
+    "noCustomersYet": "ابھی تک کوئی گاہک نہیں۔",
+    "customerCount": "{count} گاہک",
+    "previous": "پچھلا",
+    "next": "اگلا",
+    "fields": {
+      "name": "نام",
+      "type": "قسم",
+      "phone": "فون",
+      "cnic": "شناختی کارڈ",
+      "city": "شہر",
+      "district": "ضلع",
+      "address": "پتہ",
+      "notes": "نوٹس"
+    },
+    "type": {
+      "farmer": "کاشتکار",
+      "dealer": "ڈیلر",
+      "government": "سرکاری",
+      "other": "دیگر"
+    },
+    "bookingStatus": {
+      "inquiry": "انکوائری",
+      "confirmed": "تصدیق شدہ",
+      "advance_received": "ایڈوانس موصول",
+      "in_production": "زیرِ تیاری",
+      "ready": "تیار",
+      "delivered": "ترسیل شدہ",
+      "completed": "مکمل",
+      "cancelled": "منسوخ"
+    },
+    "columns": {
+      "name": "نام",
+      "type": "قسم",
+      "phone": "فون",
+      "location": "مقام"
+    }
+  },
+  "Audit": {
+    "title": "آڈٹ لاگ",
+    "description": "ہر تبدیلی، اسے کس نے کیا، اور کب۔",
+    "errorLoading": "آڈٹ لاگ لوڈ نہیں ہو سکا: {message}",
+    "noEntries": "کوئی مماثل آڈٹ اندراج نہیں ملا۔",
+    "unknownUser": "نامعلوم",
+    "pagination": "صفحہ {page} از {totalPages} · کل {count}",
+    "previous": "پچھلا",
+    "next": "اگلا",
+    "noHistory": "ابھی تک کوئی ہسٹری نہیں۔",
+    "errorLoadingHistory": "ہسٹری لوڈ نہیں ہو سکی: {message}",
+    "created": "تخلیق کیا گیا",
+    "deleted": "حذف کیا گیا",
+    "byAt": "{who} کی جانب سے، {when}",
+    "changedByAt": "{who} کی جانب سے تبدیل کیا گیا، {when}",
+    "system": "سسٹم",
+    "filters": {
+      "tablePlaceholder": "ٹیبل",
+      "allTables": "تمام ٹیبلز",
+      "userPlaceholder": "صارف",
+      "anyone": "کوئی بھی",
+      "fromDateLabel": "تاریخ سے",
+      "toDateLabel": "تاریخ تک",
+      "recordIdPlaceholder": "ریکارڈ آئی ڈی",
+      "clear": "صاف کریں"
+    },
+    "tables": {
+      "profiles": "صارفین",
+      "employees": "ملازمین",
+      "attendance": "حاضری",
+      "salary_runs": "تنخواہ (سیلری رنز)",
+      "salary_adjustments": "تنخواہ (بونس/کٹوتیاں)",
+      "loans": "قرضے",
+      "loan_repayments": "قرض کی ادائیگیاں",
+      "ledger_entries": "کھاتہ اندراجات",
+      "ledger_categories": "کھاتہ کیٹیگریز",
+      "products": "مصنوعات",
+      "customers": "گاہک",
+      "bookings": "بکنگز",
+      "booking_items": "بکنگ آئٹمز",
+      "org_settings": "تنظیمی ترتیبات"
+    }
+  },
+  "Settings": {
+    "title": "ترتیبات",
+    "description": "صارفین، تنظیمی ترتیبات، اقسام، اور آپ کا ڈیٹا۔",
+    "orgLoadError": "تنظیمی ترتیبات لوڈ نہ ہو سکیں۔",
+    "tabs": {
+      "users": "صارفین",
+      "organization": "تنظیم",
+      "categories": "اقسام",
+      "data": "ڈیٹا"
+    },
+    "users": {
+      "inviteTitle": "صارف کو مدعو کریں",
+      "listTitle": "صارفین",
+      "loadError": "صارفین لوڈ نہ ہو سکے: {message}",
+      "inactiveBadge": "غیر فعال",
+      "youBadge": "آپ"
+    },
+    "invite": {
+      "fullNameLabel": "پورا نام",
+      "emailLabel": "ای میل",
+      "roleLabel": "کردار",
+      "sendPending": "بھیجا جا رہا ہے…",
+      "send": "دعوت بھیجیں",
+      "sent": "دعوت بھیج دی گئی۔"
+    },
+    "userRow": {
+      "resetPassword": "پاس ورڈ ری سیٹ کریں",
+      "deactivate": "غیر فعال کریں",
+      "reactivate": "دوبارہ فعال کریں",
+      "roleUpdated": "کردار تبدیل کر دیا گیا۔",
+      "deactivated": "صارف کو غیر فعال کر دیا گیا۔",
+      "reactivated": "صارف کو دوبارہ فعال کر دیا گیا۔",
+      "resetSent": "ری سیٹ ای میل بھیج دی گئی۔"
+    },
+    "categories": {
+      "addTitle": "قسم شامل کریں",
+      "listTitle": "کھاتے کی اقسام",
+      "loadError": "اقسام لوڈ نہ ہو سکیں: {message}",
+      "systemBadge": "سسٹم"
+    },
+    "categoryForm": {
+      "nameLabel": "نام",
+      "nameUrLabel": "نام (اردو)",
+      "kindLabel": "قسم",
+      "kindExpense": "خرچہ",
+      "kindIncome": "آمدنی",
+      "kindBoth": "دونوں",
+      "colorLabel": "رنگ",
+      "addPending": "شامل کیا جا رہا ہے…",
+      "add": "قسم شامل کریں",
+      "added": "قسم شامل کر دی گئی۔"
+    },
+    "categoryDelete": {
+      "remove": "ہٹائیں"
+    },
+    "data": {
+      "exportTitle": "ایکسپورٹ",
+      "exportDescription": "ہر ٹیبل CSV کے طور پر، زپ شدہ — آپ کا ڈیٹا، کبھی بھی منتقل کرنے کے قابل۔",
+      "storageTitle": "اسٹوریج کا استعمال",
+      "storageUsage": "{used} از {total} استعمال شدہ (Supabase مفت درجے کا بجٹ)",
+      "storageAlert": " — حد کے قریب، Supabase Pro پر غور کریں۔",
+      "backupsTitle": "بیک اپس",
+      "backupsNotice": "اس ماحول کے لیے ابھی تک خودکار ہفتہ وار بیک اپس ترتیب نہیں دیے گئے — جب اس پروجیکٹ کی پروڈکشن ڈیپلائے منٹ ہو جائے تو اسپیک (§12.4) میں دیا گیا GitHub Actions ورک فلو ترتیب دیں۔"
+    },
+    "export": {
+      "exportPending": "ایکسپورٹ ہو رہا ہے…",
+      "exportLabel": "تمام ڈیٹا ایکسپورٹ کریں (CSV زپ)",
+      "failedWithStatus": "ایکسپورٹ ناکام ہو گیا ({status})",
+      "failedGeneric": "ایکسپورٹ ناکام ہو گیا۔"
+    },
+    "org": {
+      "orgNameLabel": "تنظیم کا نام",
+      "phoneLabel": "فون",
+      "addressLabel": "پتہ",
+      "minWageLabel": "کم از کم اجرت کی حد (PKR)",
+      "standardDaysLabel": "طے شدہ معیاری ماہانہ دن",
+      "overtimeMultiplierLabel": "طے شدہ اوور ٹائم ضرب",
+      "weekStartLabel": "ہفتہ کس دن شروع ہوتا ہے",
+      "typoThresholdLabel": "رقم کی تصدیقی حد برائے ٹائپو (PKR)",
+      "invoiceFooterLabel": "انوائس فوٹر",
+      "holidaysLabel": "تعطیلات",
+      "holidayNamePlaceholder": "تعطیل کا نام",
+      "addHoliday": "تعطیل شامل کریں",
+      "savePending": "محفوظ کیا جا رہا ہے…",
+      "save": "ترتیبات محفوظ کریں",
+      "saved": "ترتیبات محفوظ کر دی گئیں۔",
+      "weekdays": {
+        "sunday": "اتوار",
+        "monday": "پیر",
+        "tuesday": "منگل",
+        "wednesday": "بدھ",
+        "thursday": "جمعرات",
+        "friday": "جمعہ",
+        "saturday": "ہفتہ"
+      }
+    }
+  },
+  "Reports": {
+    "index": {
+      "title": "رپورٹس",
+      "description": "کوئی بھی رپورٹ PDF یا CSV کی صورت میں برآمد کریں۔",
+      "cards": {
+        "expenses": {
+          "title": "ماہانہ اخراجات",
+          "description": "منتخب کردہ مہینے کے اخراجات کی زمرہ وار تفصیل۔"
+        },
+        "payroll": {
+          "title": "تنخواہ رجسٹر",
+          "description": "منتخب کردہ مہینے کی ہر تنخواہ رن، مجموعی رقم کے ساتھ۔"
+        },
+        "attendance": {
+          "title": "حاضری کا خلاصہ",
+          "description": "ہر ملازم کی حاضر/غیر حاضر/رخصت کی تعداد اور اوور ٹائم۔"
+        },
+        "bookings": {
+          "title": "بکنگز",
+          "description": "منتخب تاریخوں کی بکنگز، حیثیت اور سبسڈی اسکیم کے لحاظ سے۔"
+        },
+        "loans": {
+          "title": "قرض کا گوشوارہ",
+          "description": "ایک ملازم کی مکمل قرض اور ادائیگی کی تاریخ۔"
+        },
+        "yearSummary": {
+          "title": "سالانہ خلاصہ",
+          "description": "ماہ بہ ماہ آمدنی بمقابلہ اخراجات اور تنخواہ کی لاگت۔"
+        }
+      }
+    },
+    "common": {
+      "csv": "CSV",
+      "pdf": "PDF",
+      "generating": "تیار ہو رہا ہے…"
+    },
+    "pdfKit": {
+      "generatedBy": "{generatedBy} کی جانب سے {generatedAt} کو تیار کردہ"
+    },
+    "attendance": {
+      "title": "حاضری کا خلاصہ",
+      "description": "حاضری کی شرح = (حاضر + ½ × ہاف ڈے) ÷ درج شدہ دن، تعطیلات کے سوا۔",
+      "noEmployees": "کوئی ملازم نہیں ملا۔",
+      "columns": {
+        "employee": "ملازم",
+        "present": "حاضر",
+        "absent": "غیر حاضر",
+        "halfDay": "ہاف ڈے",
+        "paidLeave": "بامعاوضہ رخصت",
+        "unpaidLeave": "بلا معاوضہ رخصت",
+        "overtimeHours": "اوور ٹائم (گھنٹے)",
+        "attendanceRate": "حاضری کی شرح"
+      },
+      "pdf": {
+        "title": "حاضری کا خلاصہ",
+        "employee": "ملازم",
+        "present": "حاضر",
+        "absent": "غیر حاضر",
+        "halfDay": "ہاف ڈے",
+        "paidLeave": "بامعاوضہ رخصت",
+        "unpaidLeave": "بلا معاوضہ رخصت",
+        "otHours": "او ٹی گھنٹے",
+        "rate": "شرح"
+      }
+    },
+    "bookings": {
+      "title": "بکنگ رپورٹ",
+      "description": "مدت، حیثیت اور سبسڈی اسکیم کے لحاظ سے بکنگز۔",
+      "noBookings": "اس مدت میں کوئی بکنگ نہیں۔",
+      "stats": {
+        "totalBookings": "کل بکنگز",
+        "totalValue": "کل مالیت"
+      },
+      "columns": {
+        "bookingNo": "بکنگ نمبر",
+        "customer": "گاہک",
+        "date": "تاریخ",
+        "status": "حیثیت",
+        "scheme": "اسکیم",
+        "total": "کل رقم",
+        "advance": "ایڈوانس"
+      },
+      "filters": {
+        "fromDate": "تاریخ از",
+        "toDate": "تاریخ تک",
+        "statusPlaceholder": "حیثیت",
+        "allStatuses": "تمام حیثیتیں",
+        "schemePlaceholder": "اسکیم",
+        "allSchemes": "تمام اسکیمیں"
+      },
+      "status": {
+        "inquiry": "انکوائری",
+        "confirmed": "تصدیق شدہ",
+        "advance_received": "ایڈوانس موصول",
+        "in_production": "زیرِ تیاری",
+        "ready": "تیار",
+        "delivered": "ترسیل شدہ",
+        "completed": "مکمل",
+        "cancelled": "منسوخ"
+      },
+      "pdf": {
+        "title": "بکنگ رپورٹ",
+        "bookingNo": "بکنگ نمبر",
+        "customer": "گاہک",
+        "date": "تاریخ",
+        "status": "حیثیت",
+        "scheme": "اسکیم",
+        "total": "کل رقم",
+        "advance": "ایڈوانس",
+        "totalRow": "کل ({count} بکنگز)"
+      }
+    },
+    "expenses": {
+      "title": "ماہانہ اخراجات",
+      "description": "زمرہ وار اخراجات کی تفصیل۔",
+      "noExpenses": "{period} کے لیے کوئی خرچہ درج نہیں۔",
+      "columns": {
+        "category": "زمرہ",
+        "amount": "رقم"
+      },
+      "total": "کل رقم",
+      "pdf": {
+        "title": "ماہانہ اخراجات کی رپورٹ",
+        "category": "زمرہ",
+        "amount": "رقم",
+        "total": "کل رقم"
+      }
+    },
+    "loans": {
+      "title": "قرض کا گوشوارہ",
+      "description": "ایک ملازم کی مکمل قرض اور ادائیگی کی تاریخ۔",
+      "noEmployeesWithLoans": "ابھی تک کسی ملازم پر کوئی قرض نہیں ہے۔",
+      "chooseEmployee": "اوپر سے کوئی ملازم منتخب کریں۔",
+      "employeePickerPlaceholder": "ملازم منتخب کریں…",
+      "stats": {
+        "totalPrincipal": "کل اصل رقم",
+        "totalRepaid": "کل ادا شدہ",
+        "outstanding": "بقایا"
+      },
+      "loansTable": {
+        "kind": "قسم",
+        "issued": "جاری کردہ",
+        "principal": "اصل رقم",
+        "outstanding": "بقایا",
+        "status": "حیثیت"
+      },
+      "repaymentsTable": {
+        "date": "تاریخ",
+        "method": "طریقہ",
+        "amount": "رقم",
+        "remainingAfter": "بعد ازاں بقیہ",
+        "noRepayments": "کوئی ادائیگی درج نہیں۔"
+      },
+      "status": {
+        "active": "فعال",
+        "paused": "موقوف",
+        "settled": "تصفیہ شدہ",
+        "written_off": "معاف شدہ"
+      },
+      "methodSalaryDeduction": "تنخواہ سے کٹوتی",
+      "repaymentsLabel": "ادائیگیاں",
+      "pdf": {
+        "title": "قرض کا گوشوارہ",
+        "loansHeading": "قرضے",
+        "kind": "قسم",
+        "issued": "جاری کردہ",
+        "principal": "اصل رقم",
+        "outstanding": "بقایا",
+        "status": "حیثیت",
+        "total": "کل رقم",
+        "repaymentsHeading": "ادائیگیاں (کل {total})",
+        "date": "تاریخ",
+        "method": "طریقہ",
+        "amount": "رقم",
+        "remaining": "بقیہ"
+      }
+    },
+    "payroll": {
+      "title": "تنخواہ رجسٹر",
+      "description": "اس مہینے کی ہر تنخواہ رن۔",
+      "noRuns": "{period} کے لیے کوئی تنخواہ رن نہیں۔",
+      "columns": {
+        "employee": "ملازم",
+        "earnedBase": "بنیادی تنخواہ",
+        "overtime": "اوور ٹائم",
+        "bonus": "بونس",
+        "deduction": "کٹوتی",
+        "loanRepay": "قرض ادائیگی",
+        "netPay": "خالص تنخواہ",
+        "status": "حیثیت"
+      },
+      "totalRow": "کل ({count} ملازمین)",
+      "status": {
+        "draft": "مسودہ",
+        "finalized": "حتمی",
+        "paid": "ادا شدہ",
+        "voided": "منسوخ شدہ"
+      },
+      "pdf": {
+        "title": "تنخواہ رجسٹر",
+        "employee": "ملازم",
+        "earnedBase": "بنیادی تنخواہ",
+        "overtime": "اوور ٹائم",
+        "bonus": "بونس",
+        "deduction": "کٹوتی",
+        "loanRepay": "قرض ادائیگی",
+        "netPay": "خالص تنخواہ",
+        "status": "حیثیت",
+        "totalRow": "کل ({count})"
+      }
+    },
+    "yearSummary": {
+      "title": "سالانہ خلاصہ",
+      "description": "پچھلے 12 ماہ کی آمدنی بمقابلہ اخراجات اور تنخواہ کی لاگت۔",
+      "chartTitle": "آمدنی، اخراجات اور تنخواہ کی لاگت — پچھلے 12 ماہ",
+      "columns": {
+        "month": "مہینہ",
+        "income": "آمدنی",
+        "expense": "اخراجات",
+        "net": "خالص",
+        "payrollCost": "تنخواہ کی لاگت"
+      },
+      "total": "کل",
+      "totalSummary": "{income} آمدنی · {expense} اخراجات · {payrollCost} تنخواہ",
+      "pdf": {
+        "title": "سالانہ خلاصہ",
+        "periodLabel": "پچھلے 12 ماہ",
+        "month": "مہینہ",
+        "income": "آمدنی",
+        "expense": "اخراجات",
+        "net": "خالص",
+        "payrollCost": "تنخواہ کی لاگت",
+        "total": "کل"
+      }
+    }
   }
 }

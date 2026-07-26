@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Plus } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -15,8 +16,16 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive"> = 
   written_off: "destructive",
 };
 
+const STATUS_KEY: Record<string, string> = {
+  active: "active",
+  paused: "paused",
+  settled: "settled",
+  written_off: "writtenOff",
+};
+
 export default async function LoansPage() {
   await requirePermission("loans.read");
+  const t = await getTranslations("Loans");
   const supabase = await createClient();
 
   const { data: loans, error } = await supabase
@@ -28,19 +37,19 @@ export default async function LoansPage() {
     <div className="flex flex-col gap-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-4xl text-primary">Loans &amp; Advances</h1>
-          <p className="text-muted-foreground">Outstanding balances across active employees.</p>
+          <h1 className="font-display text-4xl text-primary">{t("title")}</h1>
+          <p className="text-muted-foreground">{t("description")}</p>
         </div>
         <Button asChild>
           <Link href="/loans/new">
             <Plus className="size-4" />
-            Issue Loan
+            {t("issueLoan")}
           </Link>
         </Button>
       </div>
 
       {error ? (
-        <p className="text-sm text-destructive">Couldn&apos;t load loans: {error.message}</p>
+        <p className="text-sm text-destructive">{t("loadError", { message: error.message })}</p>
       ) : loans && loans.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {loans.map((loan) => (
@@ -52,11 +61,15 @@ export default async function LoansPage() {
                       <p className="font-medium">{loan.employees?.full_name}</p>
                       <p className="text-xs text-muted-foreground">{loan.employees?.emp_code}</p>
                     </div>
-                    <Badge variant={STATUS_VARIANT[loan.status] ?? "default"}>{loan.status}</Badge>
+                    <Badge variant={STATUS_VARIANT[loan.status] ?? "default"}>
+                      {t(`status.${STATUS_KEY[loan.status] ?? loan.status}`)}
+                    </Badge>
                   </div>
                   <div className="flex items-baseline justify-between">
                     <span className="text-lg font-semibold">{formatPkr(loan.outstanding)}</span>
-                    <span className="text-xs text-muted-foreground">of {formatPkr(loan.principal)}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {t("ofAmount", { amount: formatPkr(loan.principal) })}
+                    </span>
                   </div>
                   <LoanProgress principal={loan.principal} outstanding={loan.outstanding} />
                 </CardContent>
@@ -66,7 +79,7 @@ export default async function LoansPage() {
         </div>
       ) : (
         <p className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          No loans or advances yet.
+          {t("emptyState")}
         </p>
       )}
     </div>

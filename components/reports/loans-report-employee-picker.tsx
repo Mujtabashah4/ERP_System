@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export function LoansReportEmployeePicker({
@@ -11,11 +12,12 @@ export function LoansReportEmployeePicker({
   selectedId?: string;
 }) {
   const router = useRouter();
+  const t = useTranslations("Reports");
 
   return (
     <Select value={selectedId} onValueChange={(v) => router.push(`/reports/loans?employee_id=${v}`)}>
       <SelectTrigger className="w-72">
-        <SelectValue placeholder="Choose an employee…" />
+        <SelectValue placeholder={t("loans.employeePickerPlaceholder")} />
       </SelectTrigger>
       <SelectContent>
         {employees.map((e) => (

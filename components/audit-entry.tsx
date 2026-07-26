@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { maskCnic } from "@/lib/format";
 
 export type AuditRow = {
@@ -29,8 +30,9 @@ function humanizeField(field: string): string {
 }
 
 /** One audit_logs row as a human-readable diff (spec §4.9) — shared by the per-record History tab and the /audit page. */
-export function AuditEntry({ row, showTable = false }: { row: AuditRow; showTable?: boolean }) {
-  const who = row.changed_by_user?.full_name ?? "System";
+export async function AuditEntry({ row, showTable = false }: { row: AuditRow; showTable?: boolean }) {
+  const t = await getTranslations("Audit");
+  const who = row.changed_by_user?.full_name ?? t("system");
   const when = new Date(row.created_at).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" });
   const tablePrefix = showTable && row.table_name ? `${row.table_name} — ` : "";
 
@@ -39,12 +41,12 @@ export function AuditEntry({ row, showTable = false }: { row: AuditRow; showTabl
       {row.action === "INSERT" ? (
         <p>
           {tablePrefix}
-          <span className="font-medium">Created</span> by {who}, {when}
+          <span className="font-medium">{t("created")}</span> {t("byAt", { who, when })}
         </p>
       ) : row.action === "DELETE" ? (
         <p>
           {tablePrefix}
-          <span className="font-medium">Deleted</span> by {who}, {when}
+          <span className="font-medium">{t("deleted")}</span> {t("byAt", { who, when })}
         </p>
       ) : (
         <div className="flex flex-col gap-1">
@@ -58,7 +60,7 @@ export function AuditEntry({ row, showTable = false }: { row: AuditRow; showTabl
               </p>
             ))}
           <p className="text-xs text-muted-foreground">
-            changed by {who}, {when}
+            {t("changedByAt", { who, when })}
           </p>
         </div>
       )}

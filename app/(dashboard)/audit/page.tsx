@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AuditEntry, type AuditRow } from "@/components/audit-entry";
@@ -13,6 +14,7 @@ export default async function AuditPage({
   searchParams: Promise<{ table?: string; user?: string; from?: string; to?: string; record?: string; page?: string }>;
 }) {
   await requirePermission("audit.read");
+  const t = await getTranslations("Audit");
   const params = await searchParams;
   const page = Math.max(1, Number(params.page) || 1);
   const supabase = await createClient();
@@ -40,7 +42,7 @@ export default async function AuditPage({
     new Map(
       (userRows ?? [])
         .filter((r) => r.changed_by)
-        .map((r) => [r.changed_by as string, r.changed_by_user?.full_name ?? "Unknown"])
+        .map((r) => [r.changed_by as string, r.changed_by_user?.full_name ?? t("unknownUser")])
     ).entries()
   )
     .map(([id, name]) => ({ id, name }))
@@ -62,17 +64,17 @@ export default async function AuditPage({
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="font-display text-4xl text-primary">Audit Log</h1>
-        <p className="text-muted-foreground">Every change, who made it, and when.</p>
+        <h1 className="font-display text-4xl text-primary">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("description")}</p>
       </div>
 
       <AuditFilters users={users} />
 
       {error ? (
-        <p className="text-sm text-destructive">Couldn&apos;t load audit log: {error.message}</p>
+        <p className="text-sm text-destructive">{t("errorLoading", { message: error.message })}</p>
       ) : (rows ?? []).length === 0 ? (
         <p className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          No matching audit entries.
+          {t("noEntries")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -84,25 +86,25 @@ export default async function AuditPage({
 
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          Page {page} of {totalPages} · {count ?? 0} total
+          {t("pagination", { page, totalPages, count: count ?? 0 })}
         </p>
         <div className="flex gap-2">
           {page <= 1 ? (
             <Button variant="outline" size="sm" disabled>
-              Previous
+              {t("previous")}
             </Button>
           ) : (
             <Button asChild variant="outline" size="sm">
-              <Link href={pageHref(page - 1)}>Previous</Link>
+              <Link href={pageHref(page - 1)}>{t("previous")}</Link>
             </Button>
           )}
           {page >= totalPages ? (
             <Button variant="outline" size="sm" disabled>
-              Next
+              {t("next")}
             </Button>
           ) : (
             <Button asChild variant="outline" size="sm">
-              <Link href={pageHref(page + 1)}>Next</Link>
+              <Link href={pageHref(page + 1)}>{t("next")}</Link>
             </Button>
           )}
         </div>

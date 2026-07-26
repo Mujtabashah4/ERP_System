@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +36,19 @@ const QUICK_STATUSES: { value: (typeof ATTENDANCE_STATUSES)[number]; label: stri
   { value: "paid_leave", label: "PL" },
   { value: "unpaid_leave", label: "UL" },
 ];
+
+// Maps each status value to its translation key under the "Attendance.status"
+// namespace — the quick-select buttons keep locale-invariant short codes
+// (P/A/PL/UL) as their visible label, but expose the full localized status
+// name via aria-label/title for accessibility and RTL/Urdu readers.
+const STATUS_LABEL_KEY: Record<(typeof ATTENDANCE_STATUSES)[number], string> = {
+  present: "status.present",
+  absent: "status.absent",
+  half_day: "status.halfDay",
+  paid_leave: "status.paidLeave",
+  unpaid_leave: "status.unpaidLeave",
+  holiday: "status.holiday",
+};
 
 type RowState = { status: (typeof ATTENDANCE_STATUSES)[number]; overtime_hours: number; note: string };
 
@@ -69,6 +83,7 @@ export function AttendanceGrid({
   existing: ExistingRow[];
 }) {
   const router = useRouter();
+  const t = useTranslations("Attendance");
   const [rows, setRows] = useState<Record<string, RowState>>(() =>
     buildInitialState(employees, existing)
   );
@@ -113,7 +128,7 @@ export function AttendanceGrid({
       if (result.error) {
         toast.error(result.error);
       } else {
-        toast.success(`Attendance saved for ${attDate}`);
+        toast.success(t("savedToast", { date: attDate }));
       }
     });
   }
@@ -137,14 +152,14 @@ export function AttendanceGrid({
         </div>
         <div className="flex items-center gap-3">
           <p className="text-sm text-muted-foreground">
-            {summary.present ?? 0}/{employees.length} present
+            {t("presentCount", { present: summary.present ?? 0, total: employees.length })}
           </p>
           <Button variant="secondary" onClick={markAllPresent}>
             <CheckCheck className="size-4" />
-            Mark all present
+            {t("markAllPresent")}
           </Button>
           <Button onClick={handleSave} disabled={pending}>
-            {pending ? "Saving…" : "Save"}
+            {pending ? t("saving") : t("save")}
           </Button>
         </div>
       </div>
@@ -152,7 +167,7 @@ export function AttendanceGrid({
       <div className="flex flex-col gap-2">
         {employees.length === 0 ? (
           <p className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-            No active employees. Add employees first.
+            {t("noActiveEmployees")}
           </p>
         ) : (
           employees.map((emp) => {
@@ -182,6 +197,8 @@ export function AttendanceGrid({
                           : "border-border bg-background text-foreground hover:bg-muted"
                       )}
                       aria-pressed={row.status === option.value}
+                      aria-label={t(STATUS_LABEL_KEY[option.value])}
+                      title={t(STATUS_LABEL_KEY[option.value])}
                     >
                       {option.label}
                     </button>
@@ -190,7 +207,7 @@ export function AttendanceGrid({
 
                 <div className="flex items-center gap-2">
                   <label className="text-xs text-muted-foreground" htmlFor={`ot-${emp.id}`}>
-                    OT hrs
+                    {t("otHoursLabel")}
                   </label>
                   <Input
                     id={`ot-${emp.id}`}
@@ -207,7 +224,7 @@ export function AttendanceGrid({
                 </div>
 
                 <Input
-                  placeholder="Note (optional)"
+                  placeholder={t("notePlaceholder")}
                   value={row.note}
                   onChange={(e) => updateRow(emp.id, { note: e.target.value })}
                   className="sm:w-48"
@@ -221,7 +238,7 @@ export function AttendanceGrid({
       {employees.length > 0 ? (
         <div className="flex justify-end">
           <Button onClick={handleSave} disabled={pending}>
-            {pending ? "Saving…" : "Save"}
+            {pending ? t("saving") : t("save")}
           </Button>
         </div>
       ) : null}

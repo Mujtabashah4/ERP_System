@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   type ColumnDef,
   flexRender,
@@ -30,6 +31,13 @@ const STATUS_VARIANT: Record<Employee["employment_status"], "default" | "seconda
   resigned: "destructive",
 };
 
+const STATUS_LABEL_KEY: Record<Employee["employment_status"], "active" | "onLeave" | "terminated" | "resigned"> = {
+  active: "active",
+  on_leave: "onLeave",
+  terminated: "terminated",
+  resigned: "resigned",
+};
+
 function initials(name: string) {
   return name
     .split(" ")
@@ -48,6 +56,7 @@ export function EmployeesTable({
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
+  const t = useTranslations("Employees");
 
   const columns = useMemo<ColumnDef<Employee>[]>(() => {
     const base: ColumnDef<Employee>[] = [
@@ -60,7 +69,7 @@ export function EmployeesTable({
             className="-ml-3"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           >
-            Employee
+            {t("columns.employee")}
             <ArrowUpDown className="size-3.5" />
           </Button>
         ),
@@ -80,24 +89,24 @@ export function EmployeesTable({
       },
       {
         accessorKey: "designation",
-        header: "Designation",
+        header: t("columns.designation"),
       },
       {
         accessorKey: "department",
-        header: "Department",
+        header: t("columns.department"),
         cell: ({ getValue }) => (getValue() as string | null) ?? "—",
       },
       {
         accessorKey: "employment_status",
-        header: "Status",
+        header: t("columns.status"),
         cell: ({ getValue }) => {
           const status = getValue() as Employee["employment_status"];
-          return <Badge variant={STATUS_VARIANT[status]}>{status.replace("_", " ")}</Badge>;
+          return <Badge variant={STATUS_VARIANT[status]}>{t(`status.${STATUS_LABEL_KEY[status]}`)}</Badge>;
         },
       },
       {
         id: "cnic",
-        header: "CNIC",
+        header: t("columns.cnic"),
         accessorFn: (row) => row.cnic,
         cell: ({ getValue }) => maskCnic(getValue() as string | null),
       },
@@ -106,13 +115,13 @@ export function EmployeesTable({
     if (canSeeSalary) {
       base.push({
         accessorKey: "base_salary",
-        header: "Base salary",
+        header: t("columns.baseSalary"),
         cell: ({ getValue }) => formatPkr(getValue() as number),
       });
     }
 
     return base;
-  }, [canSeeSalary]);
+  }, [canSeeSalary, t]);
 
   const table = useReactTable({
     data: employees,
@@ -130,7 +139,7 @@ export function EmployeesTable({
   return (
     <div className="flex flex-col gap-4">
       <Input
-        placeholder="Search employees…"
+        placeholder={t("searchPlaceholder")}
         value={globalFilter}
         onChange={(e) => setGlobalFilter(e.target.value)}
         className="max-w-sm"
@@ -164,7 +173,7 @@ export function EmployeesTable({
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
-                  No employees yet.
+                  {t("emptyState")}
                 </TableCell>
               </TableRow>
             )}
@@ -173,7 +182,7 @@ export function EmployeesTable({
       </div>
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          {table.getFilteredRowModel().rows.length} employee(s)
+          {t("employeeCount", { count: table.getFilteredRowModel().rows.length })}
         </p>
         <div className="flex gap-2">
           <Button
@@ -182,7 +191,7 @@ export function EmployeesTable({
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
-            Previous
+            {t("previous")}
           </Button>
           <Button
             variant="outline"
@@ -190,7 +199,7 @@ export function EmployeesTable({
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >
-            Next
+            {t("next")}
           </Button>
         </div>
       </div>

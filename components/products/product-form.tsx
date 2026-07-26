@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import Image from "next/image";
 import { Plus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { compressImage } from "@/lib/image-compress";
 import { PRODUCT_CATEGORIES, SUBSIDY_SCHEMES } from "@/lib/validators/product";
@@ -32,6 +33,7 @@ export function ProductForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.fieldErrors ?? {};
+  const t = useTranslations("Products");
 
   const [status, setStatus] = useState(product?.status ?? "active");
   const [showPricePublic, setShowPricePublic] = useState(product?.show_price_public ?? false);
@@ -127,7 +129,7 @@ export function ProductForm({
       ) : null}
       {errorEntries.length > 0 ? (
         <div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          <p className="font-medium">Couldn&apos;t save — check these fields:</p>
+          <p className="font-medium">{t("form.saveErrorsHeading")}</p>
           <ul className="list-inside list-disc">
             {errorEntries.map(([field, message]) => (
               <li key={field}>
@@ -152,18 +154,18 @@ export function ProductForm({
       <FieldSet>
         <FieldGroup className="sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
           <Field>
-            <FieldLabel htmlFor="sku">SKU</FieldLabel>
+            <FieldLabel htmlFor="sku">{t("form.sku")}</FieldLabel>
             <Input
               id="sku"
               name="sku"
-              placeholder="RK-SS-01"
+              placeholder={t("form.skuPlaceholder")}
               defaultValue={product?.sku ?? suggestedSku}
               required
             />
             {errors.sku ? <FieldError errors={[{ message: errors.sku }]} /> : null}
           </Field>
           <Field>
-            <FieldLabel htmlFor="category">Category</FieldLabel>
+            <FieldLabel htmlFor="category">{t("form.category")}</FieldLabel>
             <Input id="category" name="category" list="category-options" defaultValue={product?.category} required />
             <datalist id="category-options">
               {categoryOptions.map((c) => (
@@ -173,38 +175,38 @@ export function ProductForm({
             {errors.category ? <FieldError errors={[{ message: errors.category }]} /> : null}
           </Field>
           <Field>
-            <FieldLabel htmlFor="name">Name (English)</FieldLabel>
+            <FieldLabel htmlFor="name">{t("form.nameEn")}</FieldLabel>
             <Input id="name" name="name" defaultValue={product?.name} required />
             {errors.name ? <FieldError errors={[{ message: errors.name }]} /> : null}
           </Field>
           <Field>
-            <FieldLabel htmlFor="name_ur">Name (Urdu)</FieldLabel>
+            <FieldLabel htmlFor="name_ur">{t("form.nameUr")}</FieldLabel>
             <Input id="name_ur" name="name_ur" dir="rtl" defaultValue={product?.name_ur ?? ""} />
           </Field>
         </FieldGroup>
 
         <Field>
-          <FieldLabel htmlFor="short_description">Short description</FieldLabel>
+          <FieldLabel htmlFor="short_description">{t("form.shortDescription")}</FieldLabel>
           <Input id="short_description" name="short_description" defaultValue={product?.short_description ?? ""} />
         </Field>
         <Field>
-          <FieldLabel htmlFor="description">Description</FieldLabel>
+          <FieldLabel htmlFor="description">{t("form.description")}</FieldLabel>
           <Textarea id="description" name="description" defaultValue={product?.description ?? ""} rows={4} />
         </Field>
 
         <Field>
-          <FieldLabel>Specs</FieldLabel>
+          <FieldLabel>{t("detail.specs")}</FieldLabel>
           <div className="flex flex-col gap-2">
             {specs.map((row, i) => (
               <div key={i} className="flex items-center gap-2">
                 <Input
-                  placeholder="Working Width"
+                  placeholder={t("form.specKeyPlaceholder")}
                   value={row.key}
                   onChange={(e) => updateSpecRow(i, "key", e.target.value)}
                   className="flex-1"
                 />
                 <Input
-                  placeholder="7 ft"
+                  placeholder={t("form.specValuePlaceholder")}
                   value={row.value}
                   onChange={(e) => updateSpecRow(i, "value", e.target.value)}
                   className="flex-1"
@@ -216,36 +218,36 @@ export function ProductForm({
             ))}
             <Button type="button" variant="outline" size="sm" onClick={addSpecRow} className="self-start">
               <Plus className="size-3.5" />
-              Add spec
+              {t("form.addSpec")}
             </Button>
           </div>
         </Field>
 
         <FieldGroup className="sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
           <Field>
-            <FieldLabel htmlFor="price">Price (PKR)</FieldLabel>
+            <FieldLabel htmlFor="price">{t("form.price")}</FieldLabel>
             <Input id="price" name="price" type="number" min="0" step="0.01" defaultValue={product?.price ?? ""} />
             {errors.price ? <FieldError errors={[{ message: errors.price }]} /> : null}
           </Field>
           <Field>
-            <FieldLabel htmlFor="status">Status</FieldLabel>
+            <FieldLabel htmlFor="status">{t("form.status")}</FieldLabel>
             <Select value={status} onValueChange={(v) => setStatus(v as typeof status)}>
               <SelectTrigger id="status" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="draft">Draft</SelectItem>
-                <SelectItem value="discontinued">Discontinued</SelectItem>
+                <SelectItem value="active">{t("status.active")}</SelectItem>
+                <SelectItem value="draft">{t("status.draft")}</SelectItem>
+                <SelectItem value="discontinued">{t("status.discontinued")}</SelectItem>
               </SelectContent>
             </Select>
           </Field>
           <Field>
-            <FieldLabel htmlFor="stock_qty">Stock quantity</FieldLabel>
+            <FieldLabel htmlFor="stock_qty">{t("form.stockQty")}</FieldLabel>
             <Input id="stock_qty" name="stock_qty" type="number" min="0" defaultValue={product?.stock_qty ?? 0} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="low_stock_threshold">Low-stock threshold</FieldLabel>
+            <FieldLabel htmlFor="low_stock_threshold">{t("form.lowStockThreshold")}</FieldLabel>
             <Input
               id="low_stock_threshold"
               name="low_stock_threshold"
@@ -265,7 +267,7 @@ export function ProductForm({
               showPricePublic ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground"
             )}
           >
-            Show price on public page
+            {t("form.showPricePublic")}
           </button>
           <button
             type="button"
@@ -275,13 +277,13 @@ export function ProductForm({
               subsidyEligible ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground"
             )}
           >
-            Subsidy eligible
+            {t("form.subsidyEligible")}
           </button>
         </div>
 
         {subsidyEligible ? (
           <Field>
-            <FieldLabel>Subsidy schemes</FieldLabel>
+            <FieldLabel>{t("form.subsidySchemes")}</FieldLabel>
             <div className="flex flex-wrap gap-2">
               {SUBSIDY_SCHEMES.map((scheme) => (
                 <button
@@ -303,7 +305,7 @@ export function ProductForm({
         ) : null}
 
         <Field>
-          <FieldLabel>Images ({totalImageCount}/{MAX_IMAGES})</FieldLabel>
+          <FieldLabel>{t("form.images", { count: totalImageCount, max: MAX_IMAGES })}</FieldLabel>
           <div className="flex flex-wrap gap-3">
             {keptImages.map((url) => (
               <div key={url} className="relative size-24 overflow-hidden rounded-lg border border-border">
@@ -332,7 +334,7 @@ export function ProductForm({
             {totalImageCount < MAX_IMAGES ? (
               <label className="flex size-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border text-xs text-muted-foreground hover:bg-muted">
                 <Plus className="size-4" />
-                {compressing ? "Compressing…" : "Add photo"}
+                {compressing ? t("form.compressing") : t("form.addPhoto")}
                 <input
                   type="file"
                   accept="image/*"
@@ -348,7 +350,7 @@ export function ProductForm({
       </FieldSet>
 
       <Button type="submit" disabled={pending || compressing} className="self-start">
-        {pending ? "Saving…" : "Save product"}
+        {pending ? t("form.saving") : t("form.save")}
       </Button>
     </form>
   );

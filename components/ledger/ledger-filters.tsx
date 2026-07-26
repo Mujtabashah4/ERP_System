@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Download, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -19,6 +20,7 @@ export function LedgerFilters({
   categories: { id: string; name: string }[];
   enteredByOptions: { id: string; name: string }[];
 }) {
+  const t = useTranslations("Ledger");
   const router = useRouter();
   const searchParams = useSearchParams();
   const [q, setQ] = useState(searchParams.get("q") ?? "");
@@ -77,10 +79,10 @@ export function LedgerFilters({
         onValueChange={(v) => setParam("category", v === "all" ? null : v)}
       >
         <SelectTrigger size="sm" className="w-40">
-          <SelectValue placeholder="Category" />
+          <SelectValue placeholder={t("filters.categoryPlaceholder")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All categories</SelectItem>
+          <SelectItem value="all">{t("filters.allCategories")}</SelectItem>
           {categories.map((c) => (
             <SelectItem key={c.id} value={c.id}>
               {c.name}
@@ -94,13 +96,13 @@ export function LedgerFilters({
         onValueChange={(v) => setParam("method", v === "all" ? null : v)}
       >
         <SelectTrigger size="sm" className="w-36">
-          <SelectValue placeholder="Method" />
+          <SelectValue placeholder={t("filters.methodPlaceholder")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All methods</SelectItem>
+          <SelectItem value="all">{t("filters.allMethods")}</SelectItem>
           {PAYMENT_METHODS.map((m) => (
             <SelectItem key={m.value} value={m.value}>
-              {m.label}
+              {t(`paymentMethods.${m.value}`)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -111,10 +113,10 @@ export function LedgerFilters({
         onValueChange={(v) => setParam("enteredBy", v === "all" ? null : v)}
       >
         <SelectTrigger size="sm" className="w-40">
-          <SelectValue placeholder="Entered by" />
+          <SelectValue placeholder={t("filters.enteredByPlaceholder")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Anyone</SelectItem>
+          <SelectItem value="all">{t("filters.anyone")}</SelectItem>
           {enteredByOptions.map((u) => (
             <SelectItem key={u.id} value={u.id}>
               {u.name}
@@ -124,7 +126,7 @@ export function LedgerFilters({
       </Select>
 
       <Input
-        placeholder="Min amount"
+        placeholder={t("filters.minAmountPlaceholder")}
         type="number"
         inputMode="decimal"
         value={minAmount}
@@ -132,7 +134,7 @@ export function LedgerFilters({
         className="h-7 w-28"
       />
       <Input
-        placeholder="Max amount"
+        placeholder={t("filters.maxAmountPlaceholder")}
         type="number"
         inputMode="decimal"
         value={maxAmount}
@@ -140,7 +142,7 @@ export function LedgerFilters({
         className="h-7 w-28"
       />
       <Input
-        placeholder="Search party / description"
+        placeholder={t("filters.searchPlaceholder")}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         className="h-7 w-56"
@@ -149,14 +151,14 @@ export function LedgerFilters({
       {hasFilters ? (
         <Button variant="ghost" size="sm" onClick={clearAll}>
           <X className="size-3.5" />
-          Clear
+          {t("filters.clear")}
         </Button>
       ) : null}
 
       <a href={`/api/ledger/export?${searchParams.toString()}`} className="ml-auto">
         <Button variant="outline" size="sm">
           <Download className="size-3.5" />
-          Export CSV
+          {t("filters.exportCsv")}
         </Button>
       </a>
     </div>

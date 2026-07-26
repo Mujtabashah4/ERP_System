@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -19,12 +20,20 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive"> = 
   resigned: "destructive",
 };
 
+const STATUS_LABEL_KEY: Record<string, "active" | "onLeave" | "terminated" | "resigned"> = {
+  active: "active",
+  on_leave: "onLeave",
+  terminated: "terminated",
+  resigned: "resigned",
+};
+
 export default async function EmployeeDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const user = await requireUser();
+  const t = await getTranslations("Employees");
   const { id } = await params;
   const supabase = await createClient();
 
@@ -46,7 +55,7 @@ export default async function EmployeeDetailPage({
           <div className="flex items-center gap-3">
             <h1 className="font-display text-4xl text-primary">{employee.full_name}</h1>
             <Badge variant={STATUS_VARIANT[employee.employment_status]}>
-              {employee.employment_status.replace("_", " ")}
+              {t(`status.${STATUS_LABEL_KEY[employee.employment_status]}`)}
             </Badge>
           </div>
           <p className="text-muted-foreground">
@@ -58,7 +67,7 @@ export default async function EmployeeDetailPage({
           <Button asChild variant="outline">
             <Link href={`/employees/${id}/edit`}>
               <Pencil className="size-4" />
-              Edit
+              {t("edit")}
             </Link>
           </Button>
         ) : null}
@@ -66,49 +75,57 @@ export default async function EmployeeDetailPage({
 
       <Tabs defaultValue="profile">
         <TabsList>
-          <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="attendance">Attendance</TabsTrigger>
-          <TabsTrigger value="salary">Salary history</TabsTrigger>
-          <TabsTrigger value="loans">Loans</TabsTrigger>
-          {canSeeAudit ? <TabsTrigger value="history">History</TabsTrigger> : null}
+          <TabsTrigger value="profile">{t("tabs.profile")}</TabsTrigger>
+          <TabsTrigger value="attendance">{t("tabs.attendance")}</TabsTrigger>
+          <TabsTrigger value="salary">{t("tabs.salary")}</TabsTrigger>
+          <TabsTrigger value="loans">{t("tabs.loans")}</TabsTrigger>
+          {canSeeAudit ? <TabsTrigger value="history">{t("tabs.history")}</TabsTrigger> : null}
         </TabsList>
 
         <TabsContent value="profile" className="flex flex-col gap-4">
           <Card>
             <CardHeader>
-              <CardTitle>Identity</CardTitle>
+              <CardTitle>{t("identity")}</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Field label="Father's name" value={employee.father_name} />
-              <Field label="CNIC" value={employee.cnic} />
-              <Field label="Phone" value={employee.phone} />
-              <Field label="Emergency contact" value={employee.emergency_contact} />
-              <Field label="Address" value={employee.address} />
-              <Field label="Date joined" value={employee.date_joined} />
-              {employee.date_left ? <Field label="Date left" value={employee.date_left} /> : null}
+              <Field label={t("fields.fatherName")} value={employee.father_name} />
+              <Field label={t("fields.cnic")} value={employee.cnic} />
+              <Field label={t("fields.phone")} value={employee.phone} />
+              <Field label={t("fields.emergencyContact")} value={employee.emergency_contact} />
+              <Field label={t("fields.address")} value={employee.address} />
+              <Field label={t("fields.dateJoined")} value={employee.date_joined} />
+              {employee.date_left ? (
+                <Field label={t("fields.dateLeft")} value={employee.date_left} />
+              ) : null}
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Compensation</CardTitle>
+              <CardTitle>{t("compensation")}</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Field label="Salary type" value={employee.salary_type} />
+              <Field label={t("fields.salaryType")} value={employee.salary_type} />
               <Field
-                label="Base salary"
-                value={canSeeSalary ? formatPkr(employee.base_salary) : "Hidden"}
+                label={t("fields.baseSalary")}
+                value={canSeeSalary ? formatPkr(employee.base_salary) : t("hidden")}
               />
-              <Field label="Standard monthly days" value={String(employee.standard_monthly_days)} />
-              <Field label="Standard daily hours" value={String(employee.standard_daily_hours)} />
-              <Field label="Overtime multiplier" value={`${employee.overtime_multiplier}×`} />
+              <Field
+                label={t("fields.standardMonthlyDays")}
+                value={String(employee.standard_monthly_days)}
+              />
+              <Field
+                label={t("fields.standardDailyHours")}
+                value={String(employee.standard_daily_hours)}
+              />
+              <Field label={t("fields.overtimeMultiplier")} value={`${employee.overtime_multiplier}×`} />
             </CardContent>
           </Card>
 
           {employee.notes ? (
             <Card>
               <CardHeader>
-                <CardTitle>Notes</CardTitle>
+                <CardTitle>{t("fields.notes")}</CardTitle>
               </CardHeader>
               <CardContent className="whitespace-pre-wrap text-sm">{employee.notes}</CardContent>
             </Card>
@@ -117,7 +134,7 @@ export default async function EmployeeDetailPage({
           {canDeactivate && employee.employment_status === "active" ? (
             <Card>
               <CardHeader>
-                <CardTitle>Deactivate</CardTitle>
+                <CardTitle>{t("deactivate")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <DeactivateEmployeeForm employeeId={employee.id} />
@@ -127,13 +144,13 @@ export default async function EmployeeDetailPage({
         </TabsContent>
 
         <TabsContent value="attendance">
-          <EmptyModuleNotice text="Attendance history for this employee will show here once the Attendance module is built." />
+          <EmptyModuleNotice text={t("attendanceNotice")} />
         </TabsContent>
         <TabsContent value="salary">
-          <EmptyModuleNotice text="Salary run history and payslips will show here once the Payroll module is built." />
+          <EmptyModuleNotice text={t("salaryNotice")} />
         </TabsContent>
         <TabsContent value="loans">
-          <EmptyModuleNotice text="Loan and advance history will show here once the Loans module is built." />
+          <EmptyModuleNotice text={t("loansNotice")} />
         </TabsContent>
         {canSeeAudit ? (
           <TabsContent value="history">

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getPeriodRange, formatPeriodLabel, todayKarachi } from "@/lib/ledger-period";
@@ -30,6 +31,7 @@ export default async function AttendanceReportPage({
   searchParams: Promise<{ month?: string }>;
 }) {
   const user = await requirePermission("reports.read");
+  const t = await getTranslations("Reports");
   const { month } = await searchParams;
   const periodMonth = resolveMonth(month);
   const periodLabel = formatPeriodLabel("month", periodMonth);
@@ -76,10 +78,8 @@ export default async function AttendanceReportPage({
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="font-display text-4xl text-primary">Attendance summary</h1>
-        <p className="text-muted-foreground">
-          Attendance rate = (present + ½ × half-day) ÷ days marked, excluding holidays.
-        </p>
+        <h1 className="font-display text-4xl text-primary">{t("attendance.title")}</h1>
+        <p className="text-muted-foreground">{t("attendance.description")}</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -96,21 +96,21 @@ export default async function AttendanceReportPage({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead className="text-right">Present</TableHead>
-              <TableHead className="text-right">Absent</TableHead>
-              <TableHead className="text-right">Half day</TableHead>
-              <TableHead className="text-right">Paid leave</TableHead>
-              <TableHead className="text-right">Unpaid leave</TableHead>
-              <TableHead className="text-right">Overtime (hrs)</TableHead>
-              <TableHead className="text-right">Attendance rate</TableHead>
+              <TableHead>{t("attendance.columns.employee")}</TableHead>
+              <TableHead className="text-right">{t("attendance.columns.present")}</TableHead>
+              <TableHead className="text-right">{t("attendance.columns.absent")}</TableHead>
+              <TableHead className="text-right">{t("attendance.columns.halfDay")}</TableHead>
+              <TableHead className="text-right">{t("attendance.columns.paidLeave")}</TableHead>
+              <TableHead className="text-right">{t("attendance.columns.unpaidLeave")}</TableHead>
+              <TableHead className="text-right">{t("attendance.columns.overtimeHours")}</TableHead>
+              <TableHead className="text-right">{t("attendance.columns.attendanceRate")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center text-muted-foreground">
-                  No employees found.
+                  {t("attendance.noEmployees")}
                 </TableCell>
               </TableRow>
             ) : (

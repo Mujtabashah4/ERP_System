@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +12,17 @@ import type { Database } from "@/lib/supabase/database.types";
 
 type Customer = Database["public"]["Tables"]["customers"]["Row"];
 
+const FIELD_LABEL_KEY: Record<string, string> = {
+  name: "name",
+  phone: "phone",
+  cnic: "cnic",
+  city: "city",
+  district: "district",
+  address: "address",
+  customer_type: "type",
+  notes: "notes",
+};
+
 export function CustomerForm({
   action,
   customer,
@@ -18,6 +30,7 @@ export function CustomerForm({
   action: (state: CustomerFormState, formData: FormData) => Promise<CustomerFormState>;
   customer?: Customer;
 }) {
+  const t = useTranslations("Customers");
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.fieldErrors ?? {};
   const errorEntries = Object.entries(errors);
@@ -29,11 +42,11 @@ export function CustomerForm({
       ) : null}
       {errorEntries.length > 0 ? (
         <div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          <p className="font-medium">Couldn&apos;t save — check these fields:</p>
+          <p className="font-medium">{t("saveErrorHeading")}</p>
           <ul className="list-inside list-disc">
             {errorEntries.map(([field, message]) => (
               <li key={field}>
-                {field.replace(/_/g, " ")}: {message}
+                {t(`fields.${FIELD_LABEL_KEY[field] ?? field}`)}: {message}
               </li>
             ))}
           </ul>
@@ -43,54 +56,54 @@ export function CustomerForm({
       <FieldSet>
         <FieldGroup className="sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
           <Field>
-            <FieldLabel htmlFor="name">Name</FieldLabel>
+            <FieldLabel htmlFor="name">{t("fields.name")}</FieldLabel>
             <Input id="name" name="name" defaultValue={customer?.name} required />
             {errors.name ? <FieldError errors={[{ message: errors.name }]} /> : null}
           </Field>
           <Field>
-            <FieldLabel htmlFor="customer_type">Type</FieldLabel>
+            <FieldLabel htmlFor="customer_type">{t("fields.type")}</FieldLabel>
             <Select name="customer_type" defaultValue={customer?.customer_type ?? "farmer"}>
               <SelectTrigger id="customer_type" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="farmer">Farmer</SelectItem>
-                <SelectItem value="dealer">Dealer</SelectItem>
-                <SelectItem value="government">Government</SelectItem>
-                <SelectItem value="other">Other</SelectItem>
+                <SelectItem value="farmer">{t("type.farmer")}</SelectItem>
+                <SelectItem value="dealer">{t("type.dealer")}</SelectItem>
+                <SelectItem value="government">{t("type.government")}</SelectItem>
+                <SelectItem value="other">{t("type.other")}</SelectItem>
               </SelectContent>
             </Select>
           </Field>
           <Field>
-            <FieldLabel htmlFor="phone">Phone</FieldLabel>
+            <FieldLabel htmlFor="phone">{t("fields.phone")}</FieldLabel>
             <Input id="phone" name="phone" defaultValue={customer?.phone ?? ""} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="cnic">CNIC</FieldLabel>
+            <FieldLabel htmlFor="cnic">{t("fields.cnic")}</FieldLabel>
             <Input id="cnic" name="cnic" defaultValue={customer?.cnic ?? ""} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="city">City</FieldLabel>
+            <FieldLabel htmlFor="city">{t("fields.city")}</FieldLabel>
             <Input id="city" name="city" defaultValue={customer?.city ?? ""} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="district">District</FieldLabel>
+            <FieldLabel htmlFor="district">{t("fields.district")}</FieldLabel>
             <Input id="district" name="district" defaultValue={customer?.district ?? ""} />
           </Field>
         </FieldGroup>
 
         <Field>
-          <FieldLabel htmlFor="address">Address</FieldLabel>
+          <FieldLabel htmlFor="address">{t("fields.address")}</FieldLabel>
           <Textarea id="address" name="address" defaultValue={customer?.address ?? ""} rows={2} />
         </Field>
         <Field>
-          <FieldLabel htmlFor="notes">Notes</FieldLabel>
+          <FieldLabel htmlFor="notes">{t("fields.notes")}</FieldLabel>
           <Textarea id="notes" name="notes" defaultValue={customer?.notes ?? ""} rows={3} />
         </Field>
       </FieldSet>
 
       <Button type="submit" disabled={pending} className="self-start">
-        {pending ? "Saving…" : "Save customer"}
+        {pending ? t("saving") : t("save")}
       </Button>
     </form>
   );

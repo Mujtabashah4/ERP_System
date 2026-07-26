@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   type ColumnDef,
   flexRender,
@@ -29,6 +30,7 @@ const TYPE_VARIANT: Record<Customer["customer_type"], "default" | "secondary" | 
 };
 
 export function CustomersTable({ customers }: { customers: Customer[] }) {
+  const t = useTranslations("Customers");
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
 
@@ -43,7 +45,7 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
             className="-ml-3"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           >
-            Name
+            {t("columns.name")}
             <ArrowUpDown className="size-3.5" />
           </Button>
         ),
@@ -57,25 +59,25 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
       },
       {
         accessorKey: "customer_type",
-        header: "Type",
+        header: t("columns.type"),
         cell: ({ getValue }) => {
           const type = getValue() as Customer["customer_type"];
-          return <Badge variant={TYPE_VARIANT[type]}>{type}</Badge>;
+          return <Badge variant={TYPE_VARIANT[type]}>{t(`type.${type}`)}</Badge>;
         },
       },
       {
         accessorKey: "phone",
-        header: "Phone",
+        header: t("columns.phone"),
         cell: ({ getValue }) => (getValue() as string | null) ?? "—",
       },
       {
         id: "location",
-        header: "Location",
+        header: t("columns.location"),
         accessorFn: (row) => [row.city, row.district].filter(Boolean).join(", "),
         cell: ({ getValue }) => (getValue() as string) || "—",
       },
     ],
-    []
+    [t]
   );
 
   const table = useReactTable({
@@ -94,7 +96,7 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
   return (
     <div className="flex flex-col gap-4">
       <Input
-        placeholder="Search customers…"
+        placeholder={t("searchPlaceholder")}
         value={globalFilter}
         onChange={(e) => setGlobalFilter(e.target.value)}
         className="max-w-sm"
@@ -124,7 +126,7 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
-                  No customers yet.
+                  {t("noCustomersYet")}
                 </TableCell>
               </TableRow>
             )}
@@ -132,13 +134,15 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
         </Table>
       </div>
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">{table.getFilteredRowModel().rows.length} customer(s)</p>
+        <p className="text-sm text-muted-foreground">
+          {t("customerCount", { count: table.getFilteredRowModel().rows.length })}
+        </p>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
-            Previous
+            {t("previous")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-            Next
+            {t("next")}
           </Button>
         </div>
       </div>

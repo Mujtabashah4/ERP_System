@@ -14,6 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useTranslations } from "next-intl";
 import { formatPkr } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useThemeColors, type ThemeToken } from "@/components/charts/use-theme-colors";
@@ -61,6 +62,7 @@ const monthLabelFormatter = (label: unknown) =>
     : "";
 
 export function LedgerAnalytics({ data }: { data: LedgerAnalyticsData }) {
+  const t = useTranslations("Ledger");
   const colors = useThemeColors();
   const topCategories = data.categoryBreakdown.slice(0, 5);
   const categoryTotal = data.categoryBreakdown.reduce((sum, c) => sum + c.total, 0);
@@ -69,11 +71,11 @@ export function LedgerAnalytics({ data }: { data: LedgerAnalyticsData }) {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-medium">Category breakdown — this month</CardTitle>
+          <CardTitle className="text-sm font-medium">{t("charts.categoryBreakdown")}</CardTitle>
         </CardHeader>
         <CardContent>
           {data.categoryBreakdown.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">No entries this month yet.</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">{t("charts.noEntriesThisMonth")}</p>
           ) : (
             <div className="flex items-center gap-6">
               <ResponsiveContainer width="50%" height={220}>
@@ -117,11 +119,11 @@ export function LedgerAnalytics({ data }: { data: LedgerAnalyticsData }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-medium">Cash vs bank split — this month</CardTitle>
+          <CardTitle className="text-sm font-medium">{t("charts.paymentSplit")}</CardTitle>
         </CardHeader>
         <CardContent>
           {data.paymentSplit.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">No entries this month yet.</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">{t("charts.noEntriesThisMonth")}</p>
           ) : (
             <ResponsiveContainer width="100%" height={220}>
               <PieChart>
@@ -147,7 +149,7 @@ export function LedgerAnalytics({ data }: { data: LedgerAnalyticsData }) {
 
       <Card className="lg:col-span-2">
         <CardHeader>
-          <CardTitle className="text-sm font-medium">Daily trend — this month</CardTitle>
+          <CardTitle className="text-sm font-medium">{t("charts.dailyTrend")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={240}>
@@ -187,7 +189,7 @@ export function LedgerAnalytics({ data }: { data: LedgerAnalyticsData }) {
 
       <Card className="lg:col-span-2">
         <CardHeader>
-          <CardTitle className="text-sm font-medium">Month over month — last 12 months</CardTitle>
+          <CardTitle className="text-sm font-medium">{t("charts.monthOverMonth")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={240}>

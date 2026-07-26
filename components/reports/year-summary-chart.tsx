@@ -1,6 +1,7 @@
 "use client";
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useTranslations } from "next-intl";
 import { formatPkr } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useThemeColors } from "@/components/charts/use-theme-colors";
@@ -19,11 +20,12 @@ const currencyFormatter = (value: unknown) => formatPkr(Number(value));
 
 export function YearSummaryChart({ rows }: { rows: Row[] }) {
   const colors = useThemeColors();
+  const t = useTranslations("Reports");
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm font-medium">Income, expense &amp; payroll cost — last 12 months</CardTitle>
+        <CardTitle className="text-sm font-medium">{t("yearSummary.chartTitle")}</CardTitle>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={280}>

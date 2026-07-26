@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { todayKarachi } from "@/lib/ledger-period";
@@ -18,6 +19,7 @@ function last12Months(): string[] {
 
 export default async function YearSummaryReportPage() {
   const user = await requirePermission("reports.read");
+  const t = await getTranslations("Reports");
   const months = last12Months();
   const earliestMonth = months[0];
 
@@ -61,8 +63,8 @@ export default async function YearSummaryReportPage() {
     <div className="flex flex-col gap-6 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-4xl text-primary">Year summary</h1>
-          <p className="text-muted-foreground">Income vs. expense and payroll cost, last 12 months.</p>
+          <h1 className="font-display text-4xl text-primary">{t("yearSummary.title")}</h1>
+          <p className="text-muted-foreground">{t("yearSummary.description")}</p>
         </div>
         <YearSummaryExport
           orgName={org?.org_name ?? "RK Engineering"}
@@ -78,11 +80,11 @@ export default async function YearSummaryReportPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Month</TableHead>
-              <TableHead className="text-right">Income</TableHead>
-              <TableHead className="text-right">Expense</TableHead>
-              <TableHead className="text-right">Net</TableHead>
-              <TableHead className="text-right">Payroll cost</TableHead>
+              <TableHead>{t("yearSummary.columns.month")}</TableHead>
+              <TableHead className="text-right">{t("yearSummary.columns.income")}</TableHead>
+              <TableHead className="text-right">{t("yearSummary.columns.expense")}</TableHead>
+              <TableHead className="text-right">{t("yearSummary.columns.net")}</TableHead>
+              <TableHead className="text-right">{t("yearSummary.columns.payrollCost")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -104,10 +106,13 @@ export default async function YearSummaryReportPage() {
           </TableBody>
         </Table>
         <div className="flex items-center justify-between border-t border-border px-4 py-3 font-medium">
-          <span>Total</span>
+          <span>{t("yearSummary.total")}</span>
           <span>
-            {formatPkr(totals.income)} income · {formatPkr(totals.expense)} expense ·{" "}
-            {formatPkr(totals.payrollCost)} payroll
+            {t("yearSummary.totalSummary", {
+              income: formatPkr(totals.income),
+              expense: formatPkr(totals.expense),
+              payrollCost: formatPkr(totals.payrollCost),
+            })}
           </span>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getPeriodRange, formatPeriodLabel, todayKarachi } from "@/lib/ledger-period";
@@ -17,6 +18,7 @@ export default async function ExpenseReportPage({
   searchParams: Promise<{ month?: string }>;
 }) {
   const user = await requirePermission("reports.read");
+  const t = await getTranslations("Reports");
   const { month } = await searchParams;
   const periodMonth = resolveMonth(month);
   const { start, end } = getPeriodRange("month", periodMonth);
@@ -34,8 +36,8 @@ export default async function ExpenseReportPage({
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="font-display text-4xl text-primary">Monthly expenses</h1>
-        <p className="text-muted-foreground">Expense breakdown by category.</p>
+        <h1 className="font-display text-4xl text-primary">{t("expenses.title")}</h1>
+        <p className="text-muted-foreground">{t("expenses.description")}</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -53,15 +55,15 @@ export default async function ExpenseReportPage({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Category</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
+              <TableHead>{t("expenses.columns.category")}</TableHead>
+              <TableHead className="text-right">{t("expenses.columns.amount")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {categories.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={2} className="text-center text-muted-foreground">
-                  No expenses recorded for {periodLabel}.
+                  {t("expenses.noExpenses", { period: periodLabel })}
                 </TableCell>
               </TableRow>
             ) : (
@@ -79,7 +81,7 @@ export default async function ExpenseReportPage({
         </Table>
         {categories.length > 0 ? (
           <div className="flex items-center justify-between border-t border-border px-4 py-3 font-medium">
-            <span>Total</span>
+            <span>{t("expenses.total")}</span>
             <span>{formatPkr(total)}</span>
           </div>
         ) : null}

@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { createBooking, type BookingFormState } from "@/lib/actions/bookings";
 import { createCustomerInline } from "@/lib/actions/customers";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ export function BookingForm({
   customers: CustomerOption[];
   products: ProductOption[];
 }) {
+  const t = useTranslations("Bookings");
   const [state, formAction, pending] = useActionState<BookingFormState, FormData>(createBooking, {});
   const [creatingCustomer, setCreatingCustomer] = useState(false);
 
@@ -75,7 +77,7 @@ export function BookingForm({
 
   async function handleFormAction(formData: FormData) {
     if (!customerName.trim()) {
-      toast.error("Pick or type a customer name.");
+      toast.error(t("pickCustomerError"));
       return;
     }
 
@@ -93,7 +95,7 @@ export function BookingForm({
 
     const unresolvedRow = items.find((r) => !r.productId);
     if (unresolvedRow) {
-      toast.error(`"${unresolvedRow.label || "(empty)"}" isn't a recognized product.`);
+      toast.error(t("unrecognizedProduct", { label: unresolvedRow.label || t("emptyPlaceholder") }));
       return;
     }
 
@@ -129,13 +131,13 @@ export function BookingForm({
 
       <FieldSet>
         <Field>
-          <FieldLabel htmlFor="customer_name">Customer</FieldLabel>
+          <FieldLabel htmlFor="customer_name">{t("customerLabel")}</FieldLabel>
           <Input
             id="customer_name"
             list="customer-options"
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
-            placeholder="Search or type a new name"
+            placeholder={t("customerSearchPlaceholder")}
             required
           />
           <datalist id="customer-options">
@@ -146,20 +148,20 @@ export function BookingForm({
             ))}
           </datalist>
           {customerName.trim() && !customerMatch ? (
-            <p className="text-xs text-muted-foreground">Will create &quot;{customerName.trim()}&quot; as a new customer.</p>
+            <p className="text-xs text-muted-foreground">{t("willCreateCustomer", { name: customerName.trim() })}</p>
           ) : null}
           {errors.customer_id ? <FieldError errors={[{ message: errors.customer_id }]} /> : null}
         </Field>
 
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">Products</span>
+          <span className="text-sm font-medium">{t("productsLabel")}</span>
           {items.map((row) => (
             <div key={row.key} className="flex items-center gap-2">
               <Input
                 list="product-options"
                 value={row.label}
                 onChange={(e) => updateItemLabel(row.key, e.target.value)}
-                placeholder="Search by SKU or name"
+                placeholder={t("productSearchPlaceholder")}
                 className="flex-1"
               />
               <Input
@@ -168,7 +170,7 @@ export function BookingForm({
                 value={row.quantity}
                 onChange={(e) => updateItemField(row.key, "quantity", e.target.value)}
                 className="w-20"
-                aria-label="Quantity"
+                aria-label={t("quantityAriaLabel")}
               />
               <Input
                 type="number"
@@ -177,7 +179,7 @@ export function BookingForm({
                 value={row.unitPrice}
                 onChange={(e) => updateItemField(row.key, "unitPrice", e.target.value)}
                 className="w-32"
-                aria-label="Unit price"
+                aria-label={t("unitPriceLabel")}
               />
               <Button type="button" variant="ghost" size="icon-sm" onClick={() => removeItemRow(row.key)}>
                 <X className="size-4" />
@@ -191,21 +193,23 @@ export function BookingForm({
           </datalist>
           <Button type="button" variant="outline" size="sm" onClick={addItemRow} className="self-start">
             <Plus className="size-3.5" />
-            Add product
+            {t("addProduct")}
           </Button>
           {errors.items ? <FieldError errors={[{ message: errors.items }]} /> : null}
-          <p className="text-sm font-medium">Total: {formatPkr(total)}</p>
+          <p className="text-sm font-medium">
+            {t("total")}: {formatPkr(total)}
+          </p>
         </div>
 
         <FieldGroup className="sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
           <Field>
-            <FieldLabel htmlFor="scheme">Subsidy scheme</FieldLabel>
+            <FieldLabel htmlFor="scheme">{t("subsidySchemeLabel")}</FieldLabel>
             <Select value={subsidyScheme} onValueChange={setSubsidyScheme}>
               <SelectTrigger id="scheme" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">None</SelectItem>
+                <SelectItem value="none">{t("subsidySchemeNone")}</SelectItem>
                 <SelectItem value="PCAP">PCAP</SelectItem>
                 <SelectItem value="AFMP">AFMP</SelectItem>
                 <SelectItem value="PMA">PMA</SelectItem>
@@ -214,32 +218,32 @@ export function BookingForm({
           </Field>
           {subsidyScheme !== "none" ? (
             <Field>
-              <FieldLabel htmlFor="subsidy_ref">Ballot / allotment ref</FieldLabel>
+              <FieldLabel htmlFor="subsidy_ref">{t("subsidyRefLabel")}</FieldLabel>
               <Input id="subsidy_ref" name="subsidy_ref" />
             </Field>
           ) : null}
           <Field>
-            <FieldLabel htmlFor="booking_date">Booking date</FieldLabel>
+            <FieldLabel htmlFor="booking_date">{t("bookingDateLabel")}</FieldLabel>
             <Input id="booking_date" name="booking_date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required />
           </Field>
           <Field>
-            <FieldLabel htmlFor="expected_delivery">Expected delivery</FieldLabel>
+            <FieldLabel htmlFor="expected_delivery">{t("expectedDelivery")}</FieldLabel>
             <Input id="expected_delivery" name="expected_delivery" type="date" />
           </Field>
           <Field>
-            <FieldLabel htmlFor="advance_amount">Advance received (PKR)</FieldLabel>
+            <FieldLabel htmlFor="advance_amount">{t("advanceReceivedLabel")}</FieldLabel>
             <Input id="advance_amount" name="advance_amount" type="number" min="0" step="0.01" defaultValue="0" />
           </Field>
         </FieldGroup>
 
         <Field>
-          <FieldLabel htmlFor="notes">Notes</FieldLabel>
+          <FieldLabel htmlFor="notes">{t("notesLabel")}</FieldLabel>
           <Textarea id="notes" name="notes" rows={2} />
         </Field>
       </FieldSet>
 
       <Button type="submit" disabled={pending || creatingCustomer} className="h-12 self-start text-base">
-        {pending || creatingCustomer ? "Saving…" : "Save booking"}
+        {pending || creatingCustomer ? t("saving") : t("saveBooking")}
       </Button>
     </form>
   );

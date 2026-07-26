@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { changeUserRole, resetUserPassword, setUserActive } from "@/lib/actions/users";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -19,6 +20,8 @@ export function UserRowActions({
   isActive: boolean;
   isSelf: boolean;
 }) {
+  const t = useTranslations("Settings");
+  const tc = useTranslations("Common");
   const [pending, setPending] = useState(false);
 
   async function handleRoleChange(newRole: string) {
@@ -26,7 +29,7 @@ export function UserRowActions({
     const result = await changeUserRole(userId, newRole);
     setPending(false);
     if (result.error) toast.error(result.error);
-    else toast.success("Role updated.");
+    else toast.success(t("userRow.roleUpdated"));
   }
 
   async function handleToggleActive() {
@@ -34,7 +37,7 @@ export function UserRowActions({
     const result = await setUserActive(userId, !isActive);
     setPending(false);
     if (result.error) toast.error(result.error);
-    else toast.success(isActive ? "User deactivated." : "User reactivated.");
+    else toast.success(isActive ? t("userRow.deactivated") : t("userRow.reactivated"));
   }
 
   async function handleResetPassword() {
@@ -42,7 +45,7 @@ export function UserRowActions({
     const result = await resetUserPassword(email);
     setPending(false);
     if (result.error) toast.error(result.error);
-    else toast.success("Reset email sent.");
+    else toast.success(t("userRow.resetSent"));
   }
 
   return (
@@ -52,13 +55,13 @@ export function UserRowActions({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="super_admin">Super Admin</SelectItem>
-          <SelectItem value="admin">Admin</SelectItem>
-          <SelectItem value="moderator">Moderator</SelectItem>
+          <SelectItem value="super_admin">{tc("roleSuperAdmin")}</SelectItem>
+          <SelectItem value="admin">{tc("roleAdmin")}</SelectItem>
+          <SelectItem value="moderator">{tc("roleModerator")}</SelectItem>
         </SelectContent>
       </Select>
       <Button type="button" variant="outline" size="sm" onClick={handleResetPassword} disabled={pending}>
-        Reset password
+        {t("userRow.resetPassword")}
       </Button>
       <Button
         type="button"
@@ -67,7 +70,7 @@ export function UserRowActions({
         onClick={handleToggleActive}
         disabled={isSelf || pending}
       >
-        {isActive ? "Deactivate" : "Reactivate"}
+        {isActive ? t("userRow.deactivate") : t("userRow.reactivate")}
       </Button>
     </div>
   );

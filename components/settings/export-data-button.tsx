@@ -4,10 +4,12 @@ import { useState } from "react";
 import JSZip from "jszip";
 import { toast } from "sonner";
 import { Download } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { rowsToCsv } from "@/lib/csv";
 
 export function ExportDataButton() {
+  const t = useTranslations("Settings");
   const [pending, setPending] = useState(false);
 
   async function handleExport() {
@@ -16,7 +18,7 @@ export function ExportDataButton() {
       const res = await fetch("/api/settings/export");
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(body?.error ?? `Export failed (${res.status})`);
+        throw new Error(body?.error ?? t("export.failedWithStatus", { status: res.status }));
       }
       const tables = (await res.json()) as Record<string, Record<string, unknown>[]>;
 
@@ -33,7 +35,7 @@ export function ExportDataButton() {
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Export failed.");
+      toast.error(err instanceof Error ? err.message : t("export.failedGeneric"));
     } finally {
       setPending(false);
     }
@@ -42,7 +44,7 @@ export function ExportDataButton() {
   return (
     <Button type="button" onClick={handleExport} disabled={pending}>
       <Download className="size-4" />
-      {pending ? "Exporting…" : "Export all data (CSV zip)"}
+      {pending ? t("export.exportPending") : t("export.exportLabel")}
     </Button>
   );
 }

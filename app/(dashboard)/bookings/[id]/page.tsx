@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -21,12 +22,26 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "dest
   cancelled: "destructive",
 };
 
+// Maps the snake_case DB status values to the camelCase keys used under the
+// Bookings.status translation namespace.
+const STATUS_KEY: Record<string, string> = {
+  inquiry: "inquiry",
+  confirmed: "confirmed",
+  advance_received: "advanceReceived",
+  in_production: "inProduction",
+  ready: "ready",
+  delivered: "delivered",
+  completed: "completed",
+  cancelled: "cancelled",
+};
+
 export default async function BookingDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const user = await requireUser();
+  const t = await getTranslations("Bookings");
   const { id } = await params;
   const supabase = await createClient();
 
@@ -65,7 +80,9 @@ export default async function BookingDetailPage({
         <div>
           <div className="flex items-center gap-3">
             <h1 className="font-display text-4xl text-primary">{booking.booking_no}</h1>
-            <Badge variant={STATUS_VARIANT[booking.status] ?? "outline"}>{booking.status.replace("_", " ")}</Badge>
+            <Badge variant={STATUS_VARIANT[booking.status] ?? "outline"}>
+              {t(`status.${STATUS_KEY[booking.status] ?? booking.status}`)}
+            </Badge>
           </div>
           <p className="text-muted-foreground">
             <Link href={`/customers/${booking.customers?.id}`} className="hover:underline">
@@ -106,7 +123,7 @@ export default async function BookingDetailPage({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Items</CardTitle>
+            <CardTitle>{t("itemsTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             {(items ?? []).map((item) => (
@@ -120,7 +137,7 @@ export default async function BookingDetailPage({
             ))}
             {booking.subsidy_scheme && booking.subsidy_scheme !== "none" ? (
               <p className="text-xs text-muted-foreground">
-                Subsidy: {booking.subsidy_scheme}
+                {t("subsidyLabel")} {booking.subsidy_scheme}
                 {booking.subsidy_ref ? ` — ${booking.subsidy_ref}` : ""}
               </p>
             ) : null}
@@ -130,19 +147,19 @@ export default async function BookingDetailPage({
 
         <Card>
           <CardHeader>
-            <CardTitle>Amounts</CardTitle>
+            <CardTitle>{t("amountsTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Total</span>
+              <span className="text-muted-foreground">{t("total")}</span>
               <span>{formatPkr(booking.total_amount)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Paid</span>
+              <span className="text-muted-foreground">{t("paid")}</span>
               <span>{formatPkr(paidAmount)}</span>
             </div>
             <div className="flex justify-between border-t border-border pt-2 font-semibold">
-              <span>Balance due</span>
+              <span>{t("balanceDue")}</span>
               <span className={balance > 0 ? "text-expense" : "text-income"}>{formatPkr(balance)}</span>
             </div>
           </CardContent>
@@ -152,7 +169,7 @@ export default async function BookingDetailPage({
       {canWrite ? (
         <Card>
           <CardHeader>
-            <CardTitle>Status</CardTitle>
+            <CardTitle>{t("statusLabel")}</CardTitle>
           </CardHeader>
           <CardContent>
             <BookingStatusForm bookingId={id} currentStatus={booking.status} />
@@ -163,7 +180,7 @@ export default async function BookingDetailPage({
       {canWrite ? (
         <Card>
           <CardHeader>
-            <CardTitle>Record payment</CardTitle>
+            <CardTitle>{t("recordPayment")}</CardTitle>
           </CardHeader>
           <CardContent>
             <RecordPaymentForm bookingId={id} />
@@ -173,11 +190,11 @@ export default async function BookingDetailPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>Payments</CardTitle>
+          <CardTitle>{t("paymentsTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           {(payments ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">No payments recorded yet.</p>
+            <p className="text-sm text-muted-foreground">{t("noPaymentsYet")}</p>
           ) : (
             (payments ?? []).map((p) => (
               <div key={p.id} className="flex items-center justify-between text-sm">
@@ -195,18 +212,20 @@ export default async function BookingDetailPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>Timeline</CardTitle>
+          <CardTitle>{t("timelineTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {(events ?? []).map((e) => (
             <div key={e.id} className="text-sm">
               <span className="font-medium">
-                {e.from_status ? `${e.from_status.replace("_", " ")} → ` : "Created: "}
-                {e.to_status.replace("_", " ")}
+                {e.from_status
+                  ? `${t(`status.${STATUS_KEY[e.from_status] ?? e.from_status}`)} → `
+                  : `${t("createdLabel")} `}
+                {t(`status.${STATUS_KEY[e.to_status] ?? e.to_status}`)}
               </span>
               <span className="text-muted-foreground">
                 {" — "}
-                {e.profiles?.full_name ?? "System"},{" "}
+                {e.profiles?.full_name ?? t("systemLabel")},{" "}
                 {new Date(e.created_at).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" })}
               </span>
               {e.note ? <p className="text-muted-foreground">{e.note}</p> : null}

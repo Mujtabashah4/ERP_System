@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BOOKING_STATUSES, SUBSIDY_SCHEMES } from "@/lib/validators/booking";
@@ -8,6 +9,7 @@ import { BOOKING_STATUSES, SUBSIDY_SCHEMES } from "@/lib/validators/booking";
 export function BookingsReportFilters() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("Reports");
 
   function setParam(key: string, value: string | null) {
     const params = new URLSearchParams(searchParams.toString());
@@ -23,34 +25,34 @@ export function BookingsReportFilters() {
         value={searchParams.get("from") ?? ""}
         onChange={(e) => setParam("from", e.target.value || null)}
         className="w-40"
-        aria-label="From date"
+        aria-label={t("bookings.filters.fromDate")}
       />
       <Input
         type="date"
         value={searchParams.get("to") ?? ""}
         onChange={(e) => setParam("to", e.target.value || null)}
         className="w-40"
-        aria-label="To date"
+        aria-label={t("bookings.filters.toDate")}
       />
       <Select value={searchParams.get("status") ?? "all"} onValueChange={(v) => setParam("status", v === "all" ? null : v)}>
         <SelectTrigger size="sm" className="w-44">
-          <SelectValue placeholder="Status" />
+          <SelectValue placeholder={t("bookings.filters.statusPlaceholder")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All statuses</SelectItem>
+          <SelectItem value="all">{t("bookings.filters.allStatuses")}</SelectItem>
           {BOOKING_STATUSES.map((s) => (
             <SelectItem key={s} value={s}>
-              {s.replace("_", " ")}
+              {t(`bookings.status.${s}`)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <Select value={searchParams.get("scheme") ?? "all"} onValueChange={(v) => setParam("scheme", v === "all" ? null : v)}>
         <SelectTrigger size="sm" className="w-40">
-          <SelectValue placeholder="Scheme" />
+          <SelectValue placeholder={t("bookings.filters.schemePlaceholder")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All schemes</SelectItem>
+          <SelectItem value="all">{t("bookings.filters.allSchemes")}</SelectItem>
           {SUBSIDY_SCHEMES.map((s) => (
             <SelectItem key={s} value={s}>
               {s}

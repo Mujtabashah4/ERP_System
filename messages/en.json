@@ -54,5 +54,911 @@
     "language": "Language",
     "english": "English",
     "urdu": "Urdu"
+  },
+  "Employees": {
+    "title": "Employees",
+    "description": "Everyone on payroll, active or not.",
+    "addEmployee": "Add Employee",
+    "addEmployeeSubmit": "Add employee",
+    "loadError": "Couldn't load employees: {message}",
+    "edit": "Edit",
+    "editTitle": "Edit {name}",
+    "identity": "Identity",
+    "compensation": "Compensation",
+    "deactivate": "Deactivate",
+    "deactivateDescription": "This stops attendance and payroll for this employee going forward. Their full history (attendance, salary runs, loans) stays visible — nothing is deleted.",
+    "deactivateSubmit": "Deactivate employee",
+    "deactivating": "Deactivating…",
+    "hidden": "Hidden",
+    "attendanceNotice": "Attendance history for this employee will show here once the Attendance module is built.",
+    "salaryNotice": "Salary run history and payslips will show here once the Payroll module is built.",
+    "loansNotice": "Loan and advance history will show here once the Loans module is built.",
+    "saveError": "Couldn't save — check these fields:",
+    "saving": "Saving…",
+    "saveChanges": "Save changes",
+    "searchPlaceholder": "Search employees…",
+    "emptyState": "No employees yet.",
+    "employeeCount": "{count} employee(s)",
+    "previous": "Previous",
+    "next": "Next",
+    "cnicFormatPlaceholder": "12345-1234567-1",
+    "tabs": {
+      "profile": "Profile",
+      "attendance": "Attendance",
+      "salary": "Salary history",
+      "loans": "Loans",
+      "history": "History"
+    },
+    "fields": {
+      "empCode": "Employee code",
+      "fullName": "Full name",
+      "fatherName": "Father's name",
+      "cnic": "CNIC",
+      "phone": "Phone",
+      "emergencyContact": "Emergency contact",
+      "address": "Address",
+      "designation": "Designation",
+      "department": "Department",
+      "dateJoined": "Date joined",
+      "dateLeft": "Date left",
+      "status": "Status",
+      "salaryType": "Salary type",
+      "baseSalary": "Base salary",
+      "baseSalaryHint": "Base salary (PKR — monthly amount, or daily rate for daily-wage)",
+      "standardMonthlyDays": "Standard monthly days",
+      "standardDailyHours": "Standard daily hours",
+      "overtimeMultiplier": "Overtime multiplier",
+      "notes": "Notes",
+      "reason": "Reason"
+    },
+    "status": {
+      "active": "Active",
+      "onLeave": "On leave",
+      "terminated": "Terminated",
+      "resigned": "Resigned"
+    },
+    "salaryTypeOptions": {
+      "monthly": "Monthly",
+      "daily": "Daily"
+    },
+    "columns": {
+      "employee": "Employee",
+      "designation": "Designation",
+      "department": "Department",
+      "status": "Status",
+      "cnic": "CNIC",
+      "baseSalary": "Base salary"
+    }
+  },
+  "Attendance": {
+    "title": "Attendance",
+    "subtitle": "Mark today, flip the exceptions.",
+    "presentCount": "{present}/{total} present",
+    "markAllPresent": "Mark all present",
+    "save": "Save",
+    "saving": "Saving…",
+    "noActiveEmployees": "No active employees. Add employees first.",
+    "otHoursLabel": "OT hrs",
+    "notePlaceholder": "Note (optional)",
+    "savedToast": "Attendance saved for {date}",
+    "status": {
+      "present": "Present",
+      "absent": "Absent",
+      "halfDay": "Half Day",
+      "paidLeave": "Paid Leave",
+      "unpaidLeave": "Unpaid Leave",
+      "holiday": "Holiday"
+    }
+  },
+  "Payroll": {
+    "title": "Payroll",
+    "description": "Draft, finalize, and pay one month at a time.",
+    "table": {
+      "employee": "Employee",
+      "days": "Days",
+      "otHours": "OT hrs",
+      "gross": "Gross",
+      "adjustments": "Adjustments",
+      "loan": "Loan",
+      "netPay": "Net pay",
+      "status": "Status",
+      "actions": "Actions",
+      "daysTooltip": "{present} present, {paidLeave} paid leave",
+      "grossTooltip": "{base} base + {overtime} OT",
+      "notGenerated": "not generated",
+      "noActiveEmployees": "No active employees.",
+      "periodSummary": "Period: {periodMonth} · showing the math: gross = earned base + overtime; net pay = gross + adjustments − loan repayment."
+    },
+    "status": {
+      "draft": "Draft",
+      "finalized": "Finalized",
+      "paid": "Paid",
+      "voided": "Voided"
+    },
+    "addAdjustment": {
+      "title": "Add bonus or deduction",
+      "description": "Shows up in the payslip breakdown for this run only.",
+      "kindLabel": "Kind",
+      "kindBonus": "Bonus",
+      "kindDeduction": "Deduction",
+      "labelLabel": "Label",
+      "labelPlaceholder": "e.g. Eid bonus",
+      "amountLabel": "Amount (PKR)",
+      "submit": "Add",
+      "submitPending": "Adding…"
+    },
+    "markPaid": {
+      "trigger": "Mark paid",
+      "title": "Mark as paid",
+      "description": "Creates the matching ledger expense entry automatically.",
+      "paymentMethodLabel": "Payment method",
+      "paidDateLabel": "Paid date",
+      "submit": "Mark paid",
+      "submitPending": "Marking…"
+    },
+    "paymentMethod": {
+      "cash": "Cash",
+      "bank": "Bank",
+      "jazzcash": "JazzCash",
+      "easypaisa": "Easypaisa",
+      "cheque": "Cheque"
+    },
+    "voidRun": {
+      "trigger": "Void",
+      "title": "Void this run",
+      "description": "Reverses any loan repayment and voids the linked ledger entry if it was paid. Attendance for this employee's month unlocks. History remains visible forever.",
+      "reasonLabel": "Reason",
+      "submit": "Void",
+      "submitPending": "Voiding…"
+    },
+    "toolbar": {
+      "generate": "Generate drafts",
+      "generatePending": "Generating…",
+      "finalize": "Finalize month",
+      "finalizePending": "Finalizing…",
+      "finalizeConfirmTitle": "Finalize {month}?",
+      "finalizeConfirmDescription": "This snapshots every draft, locks attendance for the month, and writes loan repayments. It can only be undone by voiding runs individually afterward.",
+      "cancel": "Cancel",
+      "confirmFinalize": "Finalize"
+    }
+  },
+  "Loans": {
+    "title": "Loans & Advances",
+    "description": "Outstanding balances across active employees.",
+    "issueLoan": "Issue Loan",
+    "loadError": "Couldn't load loans: {message}",
+    "emptyState": "No loans or advances yet.",
+    "ofAmount": "of {amount}",
+    "status": {
+      "active": "Active",
+      "paused": "Paused",
+      "settled": "Settled",
+      "writtenOff": "Written off"
+    },
+    "kindLoan": "Loan",
+    "kindAdvance": "Advance",
+    "meta": "{empCode} · {kind} · issued {date}",
+    "balance": "Balance",
+    "outstandingOf": "of {amount} outstanding",
+    "installmentLine": "Installment: {amount}/month starting {date}",
+    "reasonLine": "Reason: {reason}",
+    "settleEarlyTitle": "Settle early / record repayment",
+    "repaymentHistoryTitle": "Repayment history",
+    "viaMethod": "via {method}",
+    "remainingAfter": "{amount} remaining",
+    "noRepayments": "No repayments recorded yet.",
+    "method": {
+      "cash": "Cash",
+      "bank": "Bank",
+      "salaryDeduction": "salary deduction"
+    },
+    "detailsTitle": "Details",
+    "employeeLabel": "Employee",
+    "selectEmployeePlaceholder": "Select employee",
+    "kindLabel": "Kind",
+    "principalLabel": "Principal (PKR)",
+    "installmentLabel": "Installment per month (PKR)",
+    "startPeriodLabel": "First deduction month",
+    "reasonFieldLabel": "Reason",
+    "reasonPlaceholder": "e.g. Eid advance",
+    "projected": "Projected: ~{months} {months, plural, one {month} other {months}} to settle at this installment.",
+    "issueSubmit": "Issue",
+    "issueSubmitPending": "Issuing…",
+    "repaidPercent": "{percent}% repaid",
+    "pauseInstallments": "Pause installments",
+    "resumeInstallments": "Resume installments",
+    "amountLabel": "Amount (PKR, up to {max})",
+    "methodLabel": "Method",
+    "recordSubmit": "Record repayment",
+    "recordSubmitPending": "Recording…"
+  },
+  "Ledger": {
+    "title": "Ledger",
+    "subtitle": "Everything the business spends and earns, one place.",
+    "addEntry": "Add Entry",
+    "addEntryDialogTitle": "Add ledger entry",
+    "unknownUser": "Unknown",
+    "tabs": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year",
+      "analytics": "Analytics"
+    },
+    "totals": {
+      "totalIn": "Total in",
+      "totalOut": "Total out",
+      "net": "Net"
+    },
+    "paymentMethods": {
+      "cash": "Cash",
+      "bank": "Bank",
+      "jazzcash": "JazzCash",
+      "easypaisa": "Easypaisa",
+      "cheque": "Cheque",
+      "credit": "Credit"
+    },
+    "sourceLabels": {
+      "payroll": "Payroll",
+      "loan": "Loan",
+      "booking": "Booking"
+    },
+    "filters": {
+      "categoryPlaceholder": "Category",
+      "allCategories": "All categories",
+      "methodPlaceholder": "Method",
+      "allMethods": "All methods",
+      "enteredByPlaceholder": "Entered by",
+      "anyone": "Anyone",
+      "minAmountPlaceholder": "Min amount",
+      "maxAmountPlaceholder": "Max amount",
+      "searchPlaceholder": "Search party / description",
+      "clear": "Clear",
+      "exportCsv": "Export CSV"
+    },
+    "entries": {
+      "noEntriesPeriod": "No entries for this period.",
+      "uncategorized": "Uncategorized",
+      "enteredBy": " · by {name}",
+      "balance": "bal {amount}",
+      "voided": "voided",
+      "void": "Void",
+      "voiding": "Voiding…",
+      "voidDialogTitle": "Void this entry",
+      "voidDialogDescription": "Stays visible with a strikethrough and your reason attached — nothing is deleted.",
+      "reasonLabel": "Reason"
+    },
+    "form": {
+      "expense": "Expense",
+      "income": "Income",
+      "amountLabel": "Amount (PKR)",
+      "categoryLabel": "Category",
+      "paymentMethodLabel": "Payment method",
+      "dateLabel": "Date",
+      "hideDetails": "Hide details",
+      "showMoreDetails": "Add party / description / reference",
+      "partyLabel": "Party",
+      "partyPlaceholder": "Vendor or customer name",
+      "descriptionLabel": "Description",
+      "referenceLabel": "Reference no.",
+      "referencePlaceholder": "Bill/receipt number",
+      "confirmLargeAmountTitle": "Confirm large amount",
+      "confirmLargeAmountDescription": "{amount} is unusually large — double-check it isn't a typo (e.g. an extra zero) before saving.",
+      "fixAmount": "Fix amount",
+      "confirmCorrect": "It's correct",
+      "saving": "Saving…",
+      "save": "Save",
+      "savedToast": "Saved — add another or close this dialog."
+    },
+    "charts": {
+      "categoryBreakdown": "Category breakdown — this month",
+      "paymentSplit": "Cash vs bank split — this month",
+      "dailyTrend": "Daily trend — this month",
+      "monthOverMonth": "Month over month — last 12 months",
+      "noEntriesThisMonth": "No entries this month yet."
+    }
+  },
+  "Products": {
+    "title": "Products",
+    "description": "Catalog, stock, and QR codes.",
+    "scan": "Scan",
+    "addProduct": "Add Product",
+    "loadError": "Couldn't load products: {message}",
+    "emptyState": "No products yet.",
+    "searchPlaceholder": "Search by name, SKU, or category",
+    "clearSelection": "Clear selection",
+    "selectForQr": "Select for QR sheet",
+    "deselectForQr": "Deselect for QR sheet",
+    "stockBadge": "stock: {qty}",
+    "printQrSheet": "Print QR sheet ({count})",
+    "generating": "Generating…",
+    "status": {
+      "active": "Active",
+      "draft": "Draft",
+      "discontinued": "Discontinued"
+    },
+    "detail": {
+      "edit": "Edit",
+      "tabDetails": "Details",
+      "tabQr": "QR & Print",
+      "tabHistory": "History",
+      "overview": "Overview",
+      "price": "Price",
+      "publicPrice": "Public price",
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "stock": "Stock",
+      "stockValue": "{qty} (alert ≤ {threshold})",
+      "subsidy": "Subsidy",
+      "eligible": "Eligible",
+      "notEligible": "Not eligible",
+      "scans": "Scans",
+      "scansValue": "{count} total",
+      "specs": "Specs",
+      "photos": "Photos",
+      "lowStockWarning": "Stock is at or below the low-stock threshold.",
+      "discontinue": "Discontinue"
+    },
+    "editHeading": "Edit {name}",
+    "deleteForm": {
+      "description": "Marks this product discontinued and removes it from the catalog and public page. It stays in every past booking and report — nothing is deleted.",
+      "pending": "Discontinuing…",
+      "submit": "Discontinue product"
+    },
+    "qrPanel": {
+      "title": "QR code",
+      "altText": "QR code for {sku}",
+      "description": "Scanning this opens the public product page. Sticker includes the SKU and name below the code, sized for a 5×5cm print.",
+      "downloadSvg": "Download SVG",
+      "downloadPng": "Download PNG"
+    },
+    "form": {
+      "saveErrorsHeading": "Couldn't save — check these fields:",
+      "sku": "SKU",
+      "skuPlaceholder": "RK-SS-01",
+      "category": "Category",
+      "nameEn": "Name (English)",
+      "nameUr": "Name (Urdu)",
+      "shortDescription": "Short description",
+      "description": "Description",
+      "specKeyPlaceholder": "Working Width",
+      "specValuePlaceholder": "7 ft",
+      "addSpec": "Add spec",
+      "price": "Price (PKR)",
+      "status": "Status",
+      "stockQty": "Stock quantity",
+      "lowStockThreshold": "Low-stock threshold",
+      "showPricePublic": "Show price on public page",
+      "subsidyEligible": "Subsidy eligible",
+      "subsidySchemes": "Subsidy schemes",
+      "images": "Images ({count}/{max})",
+      "compressing": "Compressing…",
+      "addPhoto": "Add photo",
+      "saving": "Saving…",
+      "save": "Save product"
+    },
+    "scanPage": {
+      "heading": "Scan Product",
+      "loadingCamera": "Loading camera…",
+      "invalidCode": "That QR code isn't a product code.",
+      "skuPlaceholder": "Or type SKU (e.g. RK-P-001)",
+      "lookingUp": "Looking up…",
+      "go": "Go"
+    }
+  },
+  "Bookings": {
+    "title": "Bookings",
+    "subtitle": "Every order, from inquiry to delivered.",
+    "newBooking": "New Booking",
+    "newBookingSubtitle": "Customer, products, scheme, advance — one screen, one save.",
+    "detailsTitle": "Details",
+    "loadError": "Couldn't load bookings: {message}",
+    "searchPlaceholder": "Search booking # or customer",
+    "allStatuses": "All statuses",
+    "columnBookingNo": "Booking #",
+    "columnBooked": "Booked",
+    "noBookings": "No bookings yet.",
+    "bookingCount": "{count} booking(s)",
+    "status": {
+      "inquiry": "Inquiry",
+      "confirmed": "Confirmed",
+      "advanceReceived": "Advance received",
+      "inProduction": "In production",
+      "ready": "Ready",
+      "delivered": "Delivered",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "statusLabel": "Status",
+    "itemsTitle": "Items",
+    "amountsTitle": "Amounts",
+    "total": "Total",
+    "paid": "Paid",
+    "balanceDue": "Balance due",
+    "subsidyLabel": "Subsidy:",
+    "recordPayment": "Record payment",
+    "paymentsTitle": "Payments",
+    "noPaymentsYet": "No payments recorded yet.",
+    "timelineTitle": "Timeline",
+    "createdLabel": "Created:",
+    "systemLabel": "System",
+    "customerLabel": "Customer",
+    "dateLabel": "Date",
+    "subsidySchemeLabel": "Subsidy scheme",
+    "subsidySchemeNone": "None",
+    "subsidyRefLabel": "Ballot / allotment ref",
+    "bookingDateLabel": "Booking date",
+    "expectedDelivery": "Expected delivery",
+    "advanceReceivedLabel": "Advance received (PKR)",
+    "notesLabel": "Notes",
+    "saving": "Saving…",
+    "saveBooking": "Save booking",
+    "pickCustomerError": "Pick or type a customer name.",
+    "unrecognizedProduct": "\"{label}\" isn't a recognized product.",
+    "emptyPlaceholder": "(empty)",
+    "willCreateCustomer": "Will create \"{name}\" as a new customer.",
+    "customerSearchPlaceholder": "Search or type a new name",
+    "productsLabel": "Products",
+    "productSearchPlaceholder": "Search by SKU or name",
+    "quantityAriaLabel": "Quantity",
+    "unitPriceLabel": "Unit price",
+    "addProduct": "Add product",
+    "invoiceTitle": "INVOICE",
+    "itemColumn": "Item",
+    "qtyColumn": "Qty",
+    "downloadInvoice": "Download invoice",
+    "generating": "Generating…",
+    "statusUpdatedToast": "Status updated.",
+    "noteOptionalLabel": "Note (optional)",
+    "statusNotePlaceholder": "e.g. picked up by customer",
+    "updateStatus": "Update status",
+    "updating": "Updating…",
+    "amountLabel": "Amount (PKR)",
+    "methodLabel": "Method",
+    "paymentMethods": {
+      "cash": "Cash",
+      "bank": "Bank",
+      "jazzcash": "JazzCash",
+      "easypaisa": "Easypaisa",
+      "cheque": "Cheque"
+    },
+    "noteLabel": "Note",
+    "paymentNotePlaceholder": "e.g. final payment on delivery",
+    "recording": "Recording…",
+    "paymentRecordedToast": "Payment recorded."
+  },
+  "Customers": {
+    "title": "Customers",
+    "description": "Farmers, dealers, and everyone else who books with us.",
+    "addCustomer": "Add Customer",
+    "loadError": "Couldn't load customers: {message}",
+    "edit": "Edit",
+    "editTitle": "Edit {name}",
+    "tabs": {
+      "details": "Details",
+      "bookings": "Bookings",
+      "history": "History"
+    },
+    "contactTitle": "Contact",
+    "notesTitle": "Notes",
+    "bookingsNoPermission": "You don't have permission to view bookings.",
+    "noBookingsYet": "No bookings yet.",
+    "totalBookedAllTime": "Total booked, all time",
+    "saveErrorHeading": "Couldn't save — check these fields:",
+    "save": "Save customer",
+    "saving": "Saving…",
+    "searchPlaceholder": "Search customers…",
+    "noCustomersYet": "No customers yet.",
+    "customerCount": "{count} customer(s)",
+    "previous": "Previous",
+    "next": "Next",
+    "fields": {
+      "name": "Name",
+      "type": "Type",
+      "phone": "Phone",
+      "cnic": "CNIC",
+      "city": "City",
+      "district": "District",
+      "address": "Address",
+      "notes": "Notes"
+    },
+    "type": {
+      "farmer": "Farmer",
+      "dealer": "Dealer",
+      "government": "Government",
+      "other": "Other"
+    },
+    "bookingStatus": {
+      "inquiry": "Inquiry",
+      "confirmed": "Confirmed",
+      "advance_received": "Advance received",
+      "in_production": "In production",
+      "ready": "Ready",
+      "delivered": "Delivered",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "columns": {
+      "name": "Name",
+      "type": "Type",
+      "phone": "Phone",
+      "location": "Location"
+    }
+  },
+  "Audit": {
+    "title": "Audit Log",
+    "description": "Every change, who made it, and when.",
+    "errorLoading": "Couldn't load audit log: {message}",
+    "noEntries": "No matching audit entries.",
+    "unknownUser": "Unknown",
+    "pagination": "Page {page} of {totalPages} · {count} total",
+    "previous": "Previous",
+    "next": "Next",
+    "noHistory": "No history yet.",
+    "errorLoadingHistory": "Couldn't load history: {message}",
+    "created": "Created",
+    "deleted": "Deleted",
+    "byAt": "by {who}, {when}",
+    "changedByAt": "changed by {who}, {when}",
+    "system": "System",
+    "filters": {
+      "tablePlaceholder": "Table",
+      "allTables": "All tables",
+      "userPlaceholder": "User",
+      "anyone": "Anyone",
+      "fromDateLabel": "From date",
+      "toDateLabel": "To date",
+      "recordIdPlaceholder": "Record ID",
+      "clear": "Clear"
+    },
+    "tables": {
+      "profiles": "Users",
+      "employees": "Employees",
+      "attendance": "Attendance",
+      "salary_runs": "Payroll (salary runs)",
+      "salary_adjustments": "Payroll (bonuses/deductions)",
+      "loans": "Loans",
+      "loan_repayments": "Loan repayments",
+      "ledger_entries": "Ledger entries",
+      "ledger_categories": "Ledger categories",
+      "products": "Products",
+      "customers": "Customers",
+      "bookings": "Bookings",
+      "booking_items": "Booking items",
+      "org_settings": "Org settings"
+    }
+  },
+  "Settings": {
+    "title": "Settings",
+    "description": "Users, organization defaults, categories, and your data.",
+    "orgLoadError": "Couldn't load organization settings.",
+    "tabs": {
+      "users": "Users",
+      "organization": "Organization",
+      "categories": "Categories",
+      "data": "Data"
+    },
+    "users": {
+      "inviteTitle": "Invite user",
+      "listTitle": "Users",
+      "loadError": "Couldn't load users: {message}",
+      "inactiveBadge": "inactive",
+      "youBadge": "you"
+    },
+    "invite": {
+      "fullNameLabel": "Full name",
+      "emailLabel": "Email",
+      "roleLabel": "Role",
+      "sendPending": "Sending…",
+      "send": "Send invite",
+      "sent": "Invite sent."
+    },
+    "userRow": {
+      "resetPassword": "Reset password",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "roleUpdated": "Role updated.",
+      "deactivated": "User deactivated.",
+      "reactivated": "User reactivated.",
+      "resetSent": "Reset email sent."
+    },
+    "categories": {
+      "addTitle": "Add category",
+      "listTitle": "Ledger categories",
+      "loadError": "Couldn't load categories: {message}",
+      "systemBadge": "system"
+    },
+    "categoryForm": {
+      "nameLabel": "Name",
+      "nameUrLabel": "Name (Urdu)",
+      "kindLabel": "Kind",
+      "kindExpense": "Expense",
+      "kindIncome": "Income",
+      "kindBoth": "Both",
+      "colorLabel": "Color",
+      "addPending": "Adding…",
+      "add": "Add category",
+      "added": "Category added."
+    },
+    "categoryDelete": {
+      "remove": "Remove"
+    },
+    "data": {
+      "exportTitle": "Export",
+      "exportDescription": "Every table as CSV, zipped — your data, portable anytime.",
+      "storageTitle": "Storage usage",
+      "storageUsage": "{used} of {total} used (Supabase free-tier budget)",
+      "storageAlert": " — approaching the limit, consider Supabase Pro.",
+      "backupsTitle": "Backups",
+      "backupsNotice": "Automated weekly backups aren't configured for this environment yet — set up the GitHub Actions workflow from the spec (§12.4) once this project has a production deployment."
+    },
+    "export": {
+      "exportPending": "Exporting…",
+      "exportLabel": "Export all data (CSV zip)",
+      "failedWithStatus": "Export failed ({status})",
+      "failedGeneric": "Export failed."
+    },
+    "org": {
+      "orgNameLabel": "Organization name",
+      "phoneLabel": "Phone",
+      "addressLabel": "Address",
+      "minWageLabel": "Minimum wage floor (PKR)",
+      "standardDaysLabel": "Default standard monthly days",
+      "overtimeMultiplierLabel": "Default overtime multiplier",
+      "weekStartLabel": "Week starts on",
+      "typoThresholdLabel": "Amount typo-confirm threshold (PKR)",
+      "invoiceFooterLabel": "Invoice footer",
+      "holidaysLabel": "Holidays",
+      "holidayNamePlaceholder": "Holiday name",
+      "addHoliday": "Add holiday",
+      "savePending": "Saving…",
+      "save": "Save settings",
+      "saved": "Settings saved.",
+      "weekdays": {
+        "sunday": "Sunday",
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday"
+      }
+    }
+  },
+  "Reports": {
+    "index": {
+      "title": "Reports",
+      "description": "Export any report as PDF or CSV.",
+      "cards": {
+        "expenses": {
+          "title": "Monthly expenses",
+          "description": "Expense breakdown by category for a chosen month."
+        },
+        "payroll": {
+          "title": "Payroll register",
+          "description": "Every salary run for a chosen month, with totals."
+        },
+        "attendance": {
+          "title": "Attendance summary",
+          "description": "Present/absent/leave counts and overtime per employee."
+        },
+        "bookings": {
+          "title": "Bookings",
+          "description": "Bookings for a date range, by status and subsidy scheme."
+        },
+        "loans": {
+          "title": "Loan statement",
+          "description": "Full loan and repayment history for one employee."
+        },
+        "yearSummary": {
+          "title": "Year summary",
+          "description": "Income vs. expense and payroll cost, month by month."
+        }
+      }
+    },
+    "common": {
+      "csv": "CSV",
+      "pdf": "PDF",
+      "generating": "Generating…"
+    },
+    "pdfKit": {
+      "generatedBy": "Generated by {generatedBy} on {generatedAt}"
+    },
+    "attendance": {
+      "title": "Attendance summary",
+      "description": "Attendance rate = (present + ½ × half-day) ÷ days marked, excluding holidays.",
+      "noEmployees": "No employees found.",
+      "columns": {
+        "employee": "Employee",
+        "present": "Present",
+        "absent": "Absent",
+        "halfDay": "Half day",
+        "paidLeave": "Paid leave",
+        "unpaidLeave": "Unpaid leave",
+        "overtimeHours": "Overtime (hrs)",
+        "attendanceRate": "Attendance rate"
+      },
+      "pdf": {
+        "title": "Attendance Summary",
+        "employee": "Employee",
+        "present": "Present",
+        "absent": "Absent",
+        "halfDay": "Half day",
+        "paidLeave": "Paid leave",
+        "unpaidLeave": "Unpaid leave",
+        "otHours": "OT hrs",
+        "rate": "Rate"
+      }
+    },
+    "bookings": {
+      "title": "Bookings report",
+      "description": "Bookings by period, status, and subsidy scheme.",
+      "noBookings": "No bookings in this range.",
+      "stats": {
+        "totalBookings": "Total bookings",
+        "totalValue": "Total value"
+      },
+      "columns": {
+        "bookingNo": "Booking #",
+        "customer": "Customer",
+        "date": "Date",
+        "status": "Status",
+        "scheme": "Scheme",
+        "total": "Total",
+        "advance": "Advance"
+      },
+      "filters": {
+        "fromDate": "From date",
+        "toDate": "To date",
+        "statusPlaceholder": "Status",
+        "allStatuses": "All statuses",
+        "schemePlaceholder": "Scheme",
+        "allSchemes": "All schemes"
+      },
+      "status": {
+        "inquiry": "Inquiry",
+        "confirmed": "Confirmed",
+        "advance_received": "Advance received",
+        "in_production": "In production",
+        "ready": "Ready",
+        "delivered": "Delivered",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "pdf": {
+        "title": "Bookings Report",
+        "bookingNo": "Booking #",
+        "customer": "Customer",
+        "date": "Date",
+        "status": "Status",
+        "scheme": "Scheme",
+        "total": "Total",
+        "advance": "Advance",
+        "totalRow": "Total ({count} bookings)"
+      }
+    },
+    "expenses": {
+      "title": "Monthly expenses",
+      "description": "Expense breakdown by category.",
+      "noExpenses": "No expenses recorded for {period}.",
+      "columns": {
+        "category": "Category",
+        "amount": "Amount"
+      },
+      "total": "Total",
+      "pdf": {
+        "title": "Monthly Expense Report",
+        "category": "Category",
+        "amount": "Amount",
+        "total": "Total"
+      }
+    },
+    "loans": {
+      "title": "Loan statement",
+      "description": "Full loan and repayment history for one employee.",
+      "noEmployeesWithLoans": "No employees have any loans yet.",
+      "chooseEmployee": "Choose an employee above.",
+      "employeePickerPlaceholder": "Choose an employee…",
+      "stats": {
+        "totalPrincipal": "Total principal",
+        "totalRepaid": "Total repaid",
+        "outstanding": "Outstanding"
+      },
+      "loansTable": {
+        "kind": "Kind",
+        "issued": "Issued",
+        "principal": "Principal",
+        "outstanding": "Outstanding",
+        "status": "Status"
+      },
+      "repaymentsTable": {
+        "date": "Date",
+        "method": "Method",
+        "amount": "Amount",
+        "remainingAfter": "Remaining after",
+        "noRepayments": "No repayments recorded."
+      },
+      "status": {
+        "active": "Active",
+        "paused": "Paused",
+        "settled": "Settled",
+        "written_off": "Written off"
+      },
+      "methodSalaryDeduction": "Salary deduction",
+      "repaymentsLabel": "Repayments",
+      "pdf": {
+        "title": "Loan Statement",
+        "loansHeading": "Loans",
+        "kind": "Kind",
+        "issued": "Issued",
+        "principal": "Principal",
+        "outstanding": "Outstanding",
+        "status": "Status",
+        "total": "Total",
+        "repaymentsHeading": "Repayments (total {total})",
+        "date": "Date",
+        "method": "Method",
+        "amount": "Amount",
+        "remaining": "Remaining"
+      }
+    },
+    "payroll": {
+      "title": "Payroll register",
+      "description": "Every salary run for the month.",
+      "noRuns": "No salary runs for {period}.",
+      "columns": {
+        "employee": "Employee",
+        "earnedBase": "Earned base",
+        "overtime": "Overtime",
+        "bonus": "Bonus",
+        "deduction": "Deduction",
+        "loanRepay": "Loan repay",
+        "netPay": "Net pay",
+        "status": "Status"
+      },
+      "totalRow": "Total ({count} employees)",
+      "status": {
+        "draft": "Draft",
+        "finalized": "Finalized",
+        "paid": "Paid",
+        "voided": "Voided"
+      },
+      "pdf": {
+        "title": "Payroll Register",
+        "employee": "Employee",
+        "earnedBase": "Earned base",
+        "overtime": "Overtime",
+        "bonus": "Bonus",
+        "deduction": "Deduction",
+        "loanRepay": "Loan repay",
+        "netPay": "Net pay",
+        "status": "Status",
+        "totalRow": "Total ({count})"
+      }
+    },
+    "yearSummary": {
+      "title": "Year summary",
+      "description": "Income vs. expense and payroll cost, last 12 months.",
+      "chartTitle": "Income, expense & payroll cost — last 12 months",
+      "columns": {
+        "month": "Month",
+        "income": "Income",
+        "expense": "Expense",
+        "net": "Net",
+        "payrollCost": "Payroll cost"
+      },
+      "total": "Total",
+      "totalSummary": "{income} income · {expense} expense · {payrollCost} payroll",
+      "pdf": {
+        "title": "Year Summary",
+        "periodLabel": "Last 12 months",
+        "month": "Month",
+        "income": "Income",
+        "expense": "Expense",
+        "net": "Net",
+        "payrollCost": "Payroll cost",
+        "total": "Total"
+      }
+    }
   }
 }

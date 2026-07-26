@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { generateDrafts, finalizeMonth, type PayrollActionState } from "@/lib/actions/payroll";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,6 +41,7 @@ export function PayrollToolbar({
   hasDrafts: boolean;
 }) {
   const router = useRouter();
+  const t = useTranslations("Payroll");
   const [generateState, generateAction, generatePending] = useActionState(
     generateDrafts,
     {} as PayrollActionState
@@ -68,7 +70,7 @@ export function PayrollToolbar({
         <form action={generateAction}>
           <input type="hidden" name="period_month" value={periodMonth} />
           <Button type="submit" variant="secondary" disabled={generatePending}>
-            {generatePending ? "Generating…" : "Generate drafts"}
+            {generatePending ? t("toolbar.generatePending") : t("toolbar.generate")}
           </Button>
         </form>
 
@@ -76,22 +78,23 @@ export function PayrollToolbar({
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button disabled={!hasDrafts || finalizePending}>
-                {finalizePending ? "Finalizing…" : "Finalize month"}
+                {finalizePending ? t("toolbar.finalizePending") : t("toolbar.finalize")}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Finalize {monthLabel(periodMonth)}?</AlertDialogTitle>
+                <AlertDialogTitle>
+                  {t("toolbar.finalizeConfirmTitle", { month: monthLabel(periodMonth) })}
+                </AlertDialogTitle>
                 <AlertDialogDescription>
-                  This snapshots every draft, locks attendance for the month, and writes loan
-                  repayments. It can only be undone by voiding runs individually afterward.
+                  {t("toolbar.finalizeConfirmDescription")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{t("toolbar.cancel")}</AlertDialogCancel>
                 <form action={finalizeAction}>
                   <input type="hidden" name="period_month" value={periodMonth} />
-                  <AlertDialogAction type="submit">Finalize</AlertDialogAction>
+                  <AlertDialogAction type="submit">{t("toolbar.confirmFinalize")}</AlertDialogAction>
                 </form>
               </AlertDialogFooter>
             </AlertDialogContent>

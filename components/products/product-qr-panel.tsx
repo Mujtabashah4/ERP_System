@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { productUrl, qrDataUrl, stickerSvg, stickerPngBlob } from "@/lib/qr";
 import { downloadBlob } from "@/lib/download";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function ProductQrPanel({ productId, sku, name }: { productId: string; sku: string; name: string }) {
+  const t = useTranslations("Products");
   const [preview, setPreview] = useState<string | null>(null);
   const url = productUrl(productId);
 
@@ -34,31 +36,28 @@ export function ProductQrPanel({ productId, sku, name }: { productId: string; sk
   return (
     <Card>
       <CardHeader>
-        <CardTitle>QR code</CardTitle>
+        <CardTitle>{t("qrPanel.title")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
         <div className="flex size-40 shrink-0 items-center justify-center rounded-md border border-border bg-white p-2">
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt={`QR code for ${sku}`} className="size-full" />
+            <img src={preview} alt={t("qrPanel.altText", { sku })} className="size-full" />
           ) : (
             <div className="size-full animate-pulse rounded bg-muted" />
           )}
         </div>
         <div className="flex flex-col gap-2">
           <p className="break-all text-xs text-muted-foreground">{url}</p>
-          <p className="text-sm text-muted-foreground">
-            Scanning this opens the public product page. Sticker includes the SKU and name below the code,
-            sized for a 5×5cm print.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("qrPanel.description")}</p>
           <div className="flex gap-2">
             <Button type="button" variant="outline" size="sm" onClick={handleDownloadSvg}>
               <Download className="size-3.5" />
-              Download SVG
+              {t("qrPanel.downloadSvg")}
             </Button>
             <Button type="button" variant="outline" size="sm" onClick={handleDownloadPng}>
               <Download className="size-3.5" />
-              Download PNG
+              {t("qrPanel.downloadPng")}
             </Button>
           </div>
         </div>

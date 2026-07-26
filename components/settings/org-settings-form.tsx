@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { updateOrgSettings } from "@/lib/actions/org-settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,9 +13,18 @@ import type { Database } from "@/lib/supabase/database.types";
 
 type OrgSettings = Database["public"]["Tables"]["org_settings"]["Row"];
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEKDAY_KEYS = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+] as const;
 
 export function OrgSettingsForm({ settings }: { settings: OrgSettings }) {
+  const t = useTranslations("Settings");
   const [state, formAction, pending] = useActionState(updateOrgSettings, {});
   const [holidays, setHolidays] = useState<{ date: string; name: string }[]>(
     () => (settings.holidays as { date: string; name: string }[] | null) ?? []
@@ -22,8 +32,8 @@ export function OrgSettingsForm({ settings }: { settings: OrgSettings }) {
 
   useEffect(() => {
     if (state.error) toast.error(state.error);
-    else if (state.success) toast.success("Settings saved.");
-  }, [state]);
+    else if (state.success) toast.success(t("org.saved"));
+  }, [state, t]);
 
   const holidaysJson = useMemo(() => JSON.stringify(holidays), [holidays]);
 
@@ -45,23 +55,23 @@ export function OrgSettingsForm({ settings }: { settings: OrgSettings }) {
 
       <FieldGroup className="sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
         <Field>
-          <FieldLabel htmlFor="org_name">Organization name</FieldLabel>
+          <FieldLabel htmlFor="org_name">{t("org.orgNameLabel")}</FieldLabel>
           <Input id="org_name" name="org_name" defaultValue={settings.org_name} required />
         </Field>
         <Field>
-          <FieldLabel htmlFor="org_phone">Phone</FieldLabel>
+          <FieldLabel htmlFor="org_phone">{t("org.phoneLabel")}</FieldLabel>
           <Input id="org_phone" name="org_phone" defaultValue={settings.org_phone ?? ""} />
         </Field>
       </FieldGroup>
 
       <Field>
-        <FieldLabel htmlFor="org_address">Address</FieldLabel>
+        <FieldLabel htmlFor="org_address">{t("org.addressLabel")}</FieldLabel>
         <Textarea id="org_address" name="org_address" defaultValue={settings.org_address ?? ""} rows={2} />
       </Field>
 
       <FieldGroup className="sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
         <Field>
-          <FieldLabel htmlFor="min_wage_floor">Minimum wage floor (PKR)</FieldLabel>
+          <FieldLabel htmlFor="min_wage_floor">{t("org.minWageLabel")}</FieldLabel>
           <Input
             id="min_wage_floor"
             name="min_wage_floor"
@@ -72,7 +82,7 @@ export function OrgSettingsForm({ settings }: { settings: OrgSettings }) {
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="default_standard_days">Default standard monthly days</FieldLabel>
+          <FieldLabel htmlFor="default_standard_days">{t("org.standardDaysLabel")}</FieldLabel>
           <Input
             id="default_standard_days"
             name="default_standard_days"
@@ -83,7 +93,7 @@ export function OrgSettingsForm({ settings }: { settings: OrgSettings }) {
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="default_overtime_multiplier">Default overtime multiplier</FieldLabel>
+          <FieldLabel htmlFor="default_overtime_multiplier">{t("org.overtimeMultiplierLabel")}</FieldLabel>
           <Input
             id="default_overtime_multiplier"
             name="default_overtime_multiplier"
@@ -95,22 +105,22 @@ export function OrgSettingsForm({ settings }: { settings: OrgSettings }) {
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="week_start">Week starts on</FieldLabel>
+          <FieldLabel htmlFor="week_start">{t("org.weekStartLabel")}</FieldLabel>
           <select
             id="week_start"
             name="week_start"
             defaultValue={settings.week_start}
             className="h-9 rounded-lg border border-input bg-transparent px-2.5 text-sm"
           >
-            {WEEKDAYS.map((day, i) => (
-              <option key={day} value={i}>
-                {day}
+            {WEEKDAY_KEYS.map((dayKey, i) => (
+              <option key={dayKey} value={i}>
+                {t(`org.weekdays.${dayKey}`)}
               </option>
             ))}
           </select>
         </Field>
         <Field>
-          <FieldLabel htmlFor="amount_typo_threshold">Amount typo-confirm threshold (PKR)</FieldLabel>
+          <FieldLabel htmlFor="amount_typo_threshold">{t("org.typoThresholdLabel")}</FieldLabel>
           <Input
             id="amount_typo_threshold"
             name="amount_typo_threshold"
@@ -123,12 +133,12 @@ export function OrgSettingsForm({ settings }: { settings: OrgSettings }) {
       </FieldGroup>
 
       <Field>
-        <FieldLabel htmlFor="invoice_footer">Invoice footer</FieldLabel>
+        <FieldLabel htmlFor="invoice_footer">{t("org.invoiceFooterLabel")}</FieldLabel>
         <Textarea id="invoice_footer" name="invoice_footer" defaultValue={settings.invoice_footer ?? ""} rows={2} />
       </Field>
 
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">Holidays</span>
+        <span className="text-sm font-medium">{t("org.holidaysLabel")}</span>
         {holidays.map((h, i) => (
           <div key={i} className="flex items-center gap-2">
             <Input
@@ -138,7 +148,7 @@ export function OrgSettingsForm({ settings }: { settings: OrgSettings }) {
               className="w-44"
             />
             <Input
-              placeholder="Holiday name"
+              placeholder={t("org.holidayNamePlaceholder")}
               value={h.name}
               onChange={(e) => updateHoliday(i, "name", e.target.value)}
               className="flex-1"
@@ -150,12 +160,12 @@ export function OrgSettingsForm({ settings }: { settings: OrgSettings }) {
         ))}
         <Button type="button" variant="outline" size="sm" onClick={addHoliday} className="self-start">
           <Plus className="size-3.5" />
-          Add holiday
+          {t("org.addHoliday")}
         </Button>
       </div>
 
       <Button type="submit" disabled={pending} className="self-start">
-        {pending ? "Saving…" : "Save settings"}
+        {pending ? t("org.savePending") : t("org.save")}
       </Button>
     </form>
   );

@@ -2,6 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { formatPkr } from "@/lib/format";
 import type { LedgerView } from "@/lib/ledger-period";
 import { voidLedgerEntry, type LedgerActionState } from "@/lib/actions/ledger";
@@ -49,6 +50,7 @@ export function LedgerEntriesList({
   view: LedgerView;
   canVoid: boolean;
 }) {
+  const t = useTranslations("Ledger");
   const rowsWithBalance = useMemo(() => {
     if (view !== "day") return entries.map((e) => ({ ...e, runningBalance: null as number | null }));
     let balance = 0;
@@ -61,7 +63,7 @@ export function LedgerEntriesList({
   if (entries.length === 0) {
     return (
       <p className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-        No entries for this period.
+        {t("entries.noEntriesPeriod")}
       </p>
     );
   }
@@ -84,17 +86,17 @@ export function LedgerEntriesList({
             </span>
             <div className={entry.is_voided ? "line-through" : ""}>
               <div className="flex items-center gap-2 font-medium">
-                {entry.ledger_categories?.name ?? "Uncategorized"}
+                {entry.ledger_categories?.name ?? t("entries.uncategorized")}
                 {entry.source !== "manual" ? (
                   <Badge variant="secondary" className="text-[10px]">
-                    {entry.source}
+                    {t(`sourceLabels.${entry.source}`)}
                   </Badge>
                 ) : null}
               </div>
               <div className="text-xs text-muted-foreground">
                 {entry.party ? `${entry.party} · ` : ""}
-                {entry.description ?? ""} {entry.payment_method}
-                {entry.profiles ? ` · by ${entry.profiles.full_name}` : ""}
+                {entry.description ?? ""} {t(`paymentMethods.${entry.payment_method}`)}
+                {entry.profiles ? t("entries.enteredBy", { name: entry.profiles.full_name }) : ""}
               </div>
             </div>
           </div>
@@ -110,14 +112,16 @@ export function LedgerEntriesList({
                 {formatPkr(entry.amount)}
               </div>
               {entry.runningBalance !== null ? (
-                <div className="text-xs text-muted-foreground">bal {formatPkr(entry.runningBalance)}</div>
+                <div className="text-xs text-muted-foreground">
+                  {t("entries.balance", { amount: formatPkr(entry.runningBalance) })}
+                </div>
               ) : null}
             </div>
 
             {entry.is_voided ? (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Badge variant="destructive">voided</Badge>
+                  <Badge variant="destructive">{t("entries.voided")}</Badge>
                 </TooltipTrigger>
                 <TooltipContent>
                   {entry.void_reason}
@@ -135,6 +139,7 @@ export function LedgerEntriesList({
 }
 
 function VoidEntryDialog({ entryId }: { entryId: string }) {
+  const t = useTranslations("Ledger");
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(voidLedgerEntry, {} as LedgerActionState);
 
@@ -144,14 +149,14 @@ function VoidEntryDialog({ entryId }: { entryId: string }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="sm" className="text-destructive">
-          Void
+          {t("entries.void")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Void this entry</DialogTitle>
+          <DialogTitle>{t("entries.voidDialogTitle")}</DialogTitle>
           <DialogDescription>
-            Stays visible with a strikethrough and your reason attached — nothing is deleted.
+            {t("entries.voidDialogDescription")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -163,12 +168,12 @@ function VoidEntryDialog({ entryId }: { entryId: string }) {
         >
           <input type="hidden" name="id" value={entryId} />
           <Field>
-            <FieldLabel htmlFor="void_reason">Reason</FieldLabel>
+            <FieldLabel htmlFor="void_reason">{t("entries.reasonLabel")}</FieldLabel>
             <Input id="void_reason" name="void_reason" required />
           </Field>
           <DialogFooter>
             <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Voiding…" : "Void"}
+              {pending ? t("entries.voiding") : t("entries.void")}
             </Button>
           </DialogFooter>
         </form>

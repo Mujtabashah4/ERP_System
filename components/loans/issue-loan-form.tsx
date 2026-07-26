@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { issueLoan, type LoanFormState } from "@/lib/actions/loans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ type Employee = { id: string; full_name: string; emp_code: string };
 const initialState: LoanFormState = {};
 
 export function IssueLoanForm({ employees }: { employees: Employee[] }) {
+  const t = useTranslations("Loans");
   const [state, formAction, pending] = useActionState(issueLoan, initialState);
   const [principal, setPrincipal] = useState("");
   const [installment, setInstallment] = useState("");
@@ -39,10 +41,10 @@ export function IssueLoanForm({ employees }: { employees: Employee[] }) {
 
       <FieldGroup className="sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
         <Field>
-          <FieldLabel htmlFor="employee_id">Employee</FieldLabel>
+          <FieldLabel htmlFor="employee_id">{t("employeeLabel")}</FieldLabel>
           <Select name="employee_id" required>
             <SelectTrigger id="employee_id" className="w-full">
-              <SelectValue placeholder="Select employee" />
+              <SelectValue placeholder={t("selectEmployeePlaceholder")} />
             </SelectTrigger>
             <SelectContent>
               {employees.map((emp) => (
@@ -56,20 +58,20 @@ export function IssueLoanForm({ employees }: { employees: Employee[] }) {
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="kind">Kind</FieldLabel>
+          <FieldLabel htmlFor="kind">{t("kindLabel")}</FieldLabel>
           <Select name="kind" defaultValue="advance">
             <SelectTrigger id="kind" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="advance">Advance</SelectItem>
-              <SelectItem value="loan">Loan</SelectItem>
+              <SelectItem value="advance">{t("kindAdvance")}</SelectItem>
+              <SelectItem value="loan">{t("kindLoan")}</SelectItem>
             </SelectContent>
           </Select>
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="principal">Principal (PKR)</FieldLabel>
+          <FieldLabel htmlFor="principal">{t("principalLabel")}</FieldLabel>
           <Input
             id="principal"
             name="principal"
@@ -84,7 +86,7 @@ export function IssueLoanForm({ employees }: { employees: Employee[] }) {
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="installment_amount">Installment per month (PKR)</FieldLabel>
+          <FieldLabel htmlFor="installment_amount">{t("installmentLabel")}</FieldLabel>
           <Input
             id="installment_amount"
             name="installment_amount"
@@ -101,26 +103,26 @@ export function IssueLoanForm({ employees }: { employees: Employee[] }) {
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="start_period">First deduction month</FieldLabel>
+          <FieldLabel htmlFor="start_period">{t("startPeriodLabel")}</FieldLabel>
           <Input id="start_period" name="start_period" type="date" required />
           {errors.start_period ? <FieldError errors={[{ message: errors.start_period }]} /> : null}
         </Field>
       </FieldGroup>
 
       <Field>
-        <FieldLabel htmlFor="reason">Reason</FieldLabel>
-        <Textarea id="reason" name="reason" rows={2} placeholder="e.g. Eid advance" />
+        <FieldLabel htmlFor="reason">{t("reasonFieldLabel")}</FieldLabel>
+        <Textarea id="reason" name="reason" rows={2} placeholder={t("reasonPlaceholder")} />
       </Field>
 
       {monthsToSettle ? (
         <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Projected: ~{monthsToSettle} month{monthsToSettle === 1 ? "" : "s"} to settle at this installment.
+          {t("projected", { months: monthsToSettle })}
         </p>
       ) : null}
 
       <div>
         <Button type="submit" disabled={pending}>
-          {pending ? "Issuing…" : "Issue"}
+          {pending ? t("issueSubmitPending") : t("issueSubmit")}
         </Button>
       </div>
     </form>

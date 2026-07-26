@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +23,7 @@ export default async function LedgerPage({
   searchParams: Promise<LedgerSearchParams>;
 }) {
   const user = await requireUser();
+  const t = await getTranslations("Ledger");
   const rawParams = await searchParams;
   const { view: rawView, date: rawDate } = rawParams;
   const tab: LedgerTab = rawView === "analytics" ? "analytics" : (["day", "week", "month", "year"].includes(rawView ?? "") ? (rawView as LedgerView) : "day");
@@ -123,7 +125,7 @@ export default async function LedgerPage({
   ]);
 
   const enteredByOptions = Array.from(
-    new Map((enteredByRows ?? []).map((r) => [r.entered_by, r.profiles?.full_name ?? "Unknown"])).entries()
+    new Map((enteredByRows ?? []).map((r) => [r.entered_by, r.profiles?.full_name ?? t("unknownUser")])).entries()
   )
     .map(([id, name]) => ({ id, name }))
     .sort((a, b) => a.name.localeCompare(b.name));

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createProduct, suggestProductSku } from "@/lib/actions/products";
@@ -6,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function NewProductPage() {
   await requirePermission("products.write");
+  const t = await getTranslations("Products");
   const supabase = await createClient();
   const [{ data: categoryRows }, suggestedSku] = await Promise.all([
     supabase.from("products").select("category").order("category"),
@@ -16,11 +18,11 @@ export default async function NewProductPage() {
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="font-display text-4xl text-primary">Add Product</h1>
+        <h1 className="font-display text-4xl text-primary">{t("addProduct")}</h1>
       </div>
       <Card className="max-w-3xl">
         <CardHeader>
-          <CardTitle>Details</CardTitle>
+          <CardTitle>{t("detail.tabDetails")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ProductForm action={createProduct} existingCategories={existingCategories} suggestedSku={suggestedSku} />

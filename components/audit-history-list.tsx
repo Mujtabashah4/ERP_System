@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { AuditEntry, type AuditRow } from "@/components/audit-entry";
 
@@ -9,6 +10,7 @@ export async function AuditHistoryList({
   tableName: string;
   recordId: string;
 }) {
+  const t = await getTranslations("Audit");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("audit_logs")
@@ -19,11 +21,11 @@ export async function AuditHistoryList({
     .returns<AuditRow[]>();
 
   if (error) {
-    return <p className="text-sm text-destructive">Couldn&apos;t load history: {error.message}</p>;
+    return <p className="text-sm text-destructive">{t("errorLoadingHistory", { message: error.message })}</p>;
   }
 
   if (!data || data.length === 0) {
-    return <p className="text-sm text-muted-foreground">No history yet.</p>;
+    return <p className="text-sm text-muted-foreground">{t("noHistory")}</p>;
   }
 
   return (

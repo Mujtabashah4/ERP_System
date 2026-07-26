@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getPeriodRange, todayKarachi } from "@/lib/ledger-period";
@@ -24,6 +25,7 @@ export default async function BookingsReportPage({
   searchParams: Promise<{ from?: string; to?: string; status?: string; scheme?: string }>;
 }) {
   const user = await requirePermission("reports.read");
+  const t = await getTranslations("Reports");
   const params = await searchParams;
   const { start: defaultStart } = getPeriodRange("month", todayKarachi());
   const from = params.from || defaultStart;
@@ -64,8 +66,8 @@ export default async function BookingsReportPage({
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="font-display text-4xl text-primary">Bookings report</h1>
-        <p className="text-muted-foreground">Bookings by period, status, and subsidy scheme.</p>
+        <h1 className="font-display text-4xl text-primary">{t("bookings.title")}</h1>
+        <p className="text-muted-foreground">{t("bookings.description")}</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -81,16 +83,16 @@ export default async function BookingsReportPage({
 
       <div className="flex flex-wrap gap-4">
         <div className="rounded-lg border border-border bg-card p-3">
-          <p className="text-xs text-muted-foreground">Total bookings</p>
+          <p className="text-xs text-muted-foreground">{t("bookings.stats.totalBookings")}</p>
           <p className="text-xl font-medium">{bookings.length}</p>
         </div>
         <div className="rounded-lg border border-border bg-card p-3">
-          <p className="text-xs text-muted-foreground">Total value</p>
+          <p className="text-xs text-muted-foreground">{t("bookings.stats.totalValue")}</p>
           <p className="text-xl font-medium">{formatPkr(totalAmount)}</p>
         </div>
         {[...byStatus.entries()].map(([status, count]) => (
           <div key={status} className="rounded-lg border border-border bg-card p-3">
-            <p className="text-xs text-muted-foreground capitalize">{status.replace("_", " ")}</p>
+            <p className="text-xs text-muted-foreground capitalize">{t(`bookings.status.${status}`)}</p>
             <p className="text-xl font-medium">{count}</p>
           </div>
         ))}
@@ -100,20 +102,20 @@ export default async function BookingsReportPage({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Booking #</TableHead>
-              <TableHead>Customer</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Scheme</TableHead>
-              <TableHead className="text-right">Total</TableHead>
-              <TableHead className="text-right">Advance</TableHead>
+              <TableHead>{t("bookings.columns.bookingNo")}</TableHead>
+              <TableHead>{t("bookings.columns.customer")}</TableHead>
+              <TableHead>{t("bookings.columns.date")}</TableHead>
+              <TableHead>{t("bookings.columns.status")}</TableHead>
+              <TableHead>{t("bookings.columns.scheme")}</TableHead>
+              <TableHead className="text-right">{t("bookings.columns.total")}</TableHead>
+              <TableHead className="text-right">{t("bookings.columns.advance")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {bookings.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="text-center text-muted-foreground">
-                  No bookings in this range.
+                  {t("bookings.noBookings")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -123,7 +125,7 @@ export default async function BookingsReportPage({
                   <TableCell>{b.customer_name}</TableCell>
                   <TableCell>{b.booking_date}</TableCell>
                   <TableCell>
-                    <Badge variant={STATUS_VARIANT[b.status] ?? "outline"}>{b.status.replace("_", " ")}</Badge>
+                    <Badge variant={STATUS_VARIANT[b.status] ?? "outline"}>{t(`bookings.status.${b.status}`)}</Badge>
                   </TableCell>
                   <TableCell>{b.subsidy_scheme ?? "none"}</TableCell>
                   <TableCell className="text-right">{formatPkr(b.total_amount)}</TableCell>

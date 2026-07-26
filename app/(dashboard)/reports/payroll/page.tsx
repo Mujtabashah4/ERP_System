@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getPeriodRange, formatPeriodLabel, todayKarachi } from "@/lib/ledger-period";
@@ -25,6 +26,7 @@ export default async function PayrollReportPage({
   searchParams: Promise<{ month?: string }>;
 }) {
   const user = await requirePermission("reports.read");
+  const t = await getTranslations("Reports");
   const { month } = await searchParams;
   const periodMonth = resolveMonth(month);
   const periodLabel = formatPeriodLabel("month", periodMonth);
@@ -56,8 +58,8 @@ export default async function PayrollReportPage({
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="font-display text-4xl text-primary">Payroll register</h1>
-        <p className="text-muted-foreground">Every salary run for the month.</p>
+        <h1 className="font-display text-4xl text-primary">{t("payroll.title")}</h1>
+        <p className="text-muted-foreground">{t("payroll.description")}</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -75,21 +77,21 @@ export default async function PayrollReportPage({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead className="text-right">Earned base</TableHead>
-              <TableHead className="text-right">Overtime</TableHead>
-              <TableHead className="text-right">Bonus</TableHead>
-              <TableHead className="text-right">Deduction</TableHead>
-              <TableHead className="text-right">Loan repay</TableHead>
-              <TableHead className="text-right">Net pay</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("payroll.columns.employee")}</TableHead>
+              <TableHead className="text-right">{t("payroll.columns.earnedBase")}</TableHead>
+              <TableHead className="text-right">{t("payroll.columns.overtime")}</TableHead>
+              <TableHead className="text-right">{t("payroll.columns.bonus")}</TableHead>
+              <TableHead className="text-right">{t("payroll.columns.deduction")}</TableHead>
+              <TableHead className="text-right">{t("payroll.columns.loanRepay")}</TableHead>
+              <TableHead className="text-right">{t("payroll.columns.netPay")}</TableHead>
+              <TableHead>{t("payroll.columns.status")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center text-muted-foreground">
-                  No salary runs for {periodLabel}.
+                  {t("payroll.noRuns", { period: periodLabel })}
                 </TableCell>
               </TableRow>
             ) : (
@@ -106,7 +108,7 @@ export default async function PayrollReportPage({
                   <TableCell className="text-right">{formatPkr(r.loan_repayment)}</TableCell>
                   <TableCell className="text-right font-medium">{formatPkr(r.net_pay)}</TableCell>
                   <TableCell>
-                    <Badge variant={STATUS_VARIANT[r.status] ?? "secondary"}>{r.status}</Badge>
+                    <Badge variant={STATUS_VARIANT[r.status] ?? "secondary"}>{t(`payroll.status.${r.status}`)}</Badge>
                   </TableCell>
                 </TableRow>
               ))
@@ -115,7 +117,7 @@ export default async function PayrollReportPage({
         </Table>
         {rows.length > 0 ? (
           <div className="flex items-center justify-between border-t border-border px-4 py-3 font-medium">
-            <span>Total ({rows.length} employees)</span>
+            <span>{t("payroll.totalRow", { count: rows.length })}</span>
             <span>{formatPkr(totals.net_pay)}</span>
           </div>
         ) : null}

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { formatPkr } from "@/lib/format";
 import {
   markPaid,
@@ -70,6 +71,7 @@ export function PayrollRunTable({
   canWrite: boolean;
   canFinalize: boolean;
 }) {
+  const t = useTranslations("Payroll");
   const runByEmployee = new Map(runs.map((r) => [r.employee_id, r]));
 
   return (
@@ -77,15 +79,15 @@ export function PayrollRunTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Employee</TableHead>
-            <TableHead>Days</TableHead>
-            <TableHead>OT hrs</TableHead>
-            <TableHead>Gross</TableHead>
-            <TableHead>Adjustments</TableHead>
-            <TableHead>Loan</TableHead>
-            <TableHead>Net pay</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead>{t("table.employee")}</TableHead>
+            <TableHead>{t("table.days")}</TableHead>
+            <TableHead>{t("table.otHours")}</TableHead>
+            <TableHead>{t("table.gross")}</TableHead>
+            <TableHead>{t("table.adjustments")}</TableHead>
+            <TableHead>{t("table.loan")}</TableHead>
+            <TableHead>{t("table.netPay")}</TableHead>
+            <TableHead>{t("table.status")}</TableHead>
+            <TableHead className="text-right">{t("table.actions")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -102,7 +104,12 @@ export function PayrollRunTable({
                 </TableCell>
                 <TableCell>
                   {run ? (
-                    <span title={`${run.days_present} present, ${run.days_paid_leave} paid leave`}>
+                    <span
+                      title={t("table.daysTooltip", {
+                        present: run.days_present,
+                        paidLeave: run.days_paid_leave,
+                      })}
+                    >
                       {run.days_present + run.days_paid_leave}
                     </span>
                   ) : (
@@ -112,7 +119,12 @@ export function PayrollRunTable({
                 <TableCell>{run ? run.overtime_hours : "—"}</TableCell>
                 <TableCell>
                   {gross !== null ? (
-                    <span title={`${formatPkr(run!.earned_base)} base + ${formatPkr(run!.overtime_amount)} OT`}>
+                    <span
+                      title={t("table.grossTooltip", {
+                        base: formatPkr(run!.earned_base),
+                        overtime: formatPkr(run!.overtime_amount),
+                      })}
+                    >
                       {formatPkr(gross)}
                     </span>
                   ) : (
@@ -142,9 +154,11 @@ export function PayrollRunTable({
                 <TableCell className="font-semibold">{run ? formatPkr(run.net_pay) : "—"}</TableCell>
                 <TableCell>
                   {run ? (
-                    <Badge variant={STATUS_VARIANT[run.status] ?? "default"}>{run.status}</Badge>
+                    <Badge variant={STATUS_VARIANT[run.status] ?? "default"}>
+                      {t(`status.${run.status}`)}
+                    </Badge>
                   ) : (
-                    <Badge variant="secondary">not generated</Badge>
+                    <Badge variant="secondary">{t("table.notGenerated")}</Badge>
                   )}
                 </TableCell>
                 <TableCell className="text-right">
@@ -161,21 +175,21 @@ export function PayrollRunTable({
           {employees.length === 0 ? (
             <TableRow>
               <TableCell colSpan={9} className="h-24 text-center text-muted-foreground">
-                No active employees.
+                {t("table.noActiveEmployees")}
               </TableCell>
             </TableRow>
           ) : null}
         </TableBody>
       </Table>
       <p className="p-3 text-xs text-muted-foreground">
-        Period: {periodMonth} · showing the math: gross = earned base + overtime; net pay = gross +
-        adjustments − loan repayment.
+        {t("table.periodSummary", { periodMonth })}
       </p>
     </div>
   );
 }
 
 function AddAdjustmentDialog({ salaryRunId }: { salaryRunId: string }) {
+  const t = useTranslations("Payroll");
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(addAdjustment, {} as PayrollActionState);
 
@@ -190,8 +204,8 @@ function AddAdjustmentDialog({ salaryRunId }: { salaryRunId: string }) {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add bonus or deduction</DialogTitle>
-          <DialogDescription>Shows up in the payslip breakdown for this run only.</DialogDescription>
+          <DialogTitle>{t("addAdjustment.title")}</DialogTitle>
+          <DialogDescription>{t("addAdjustment.description")}</DialogDescription>
         </DialogHeader>
         <form
           action={async (formData) => {
@@ -202,28 +216,33 @@ function AddAdjustmentDialog({ salaryRunId }: { salaryRunId: string }) {
         >
           <input type="hidden" name="salary_run_id" value={salaryRunId} />
           <Field>
-            <FieldLabel htmlFor="kind">Kind</FieldLabel>
+            <FieldLabel htmlFor="kind">{t("addAdjustment.kindLabel")}</FieldLabel>
             <Select name="kind" defaultValue="bonus">
               <SelectTrigger id="kind" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="bonus">Bonus</SelectItem>
-                <SelectItem value="deduction">Deduction</SelectItem>
+                <SelectItem value="bonus">{t("addAdjustment.kindBonus")}</SelectItem>
+                <SelectItem value="deduction">{t("addAdjustment.kindDeduction")}</SelectItem>
               </SelectContent>
             </Select>
           </Field>
           <Field>
-            <FieldLabel htmlFor="label">Label</FieldLabel>
-            <Input id="label" name="label" placeholder="e.g. Eid bonus" required />
+            <FieldLabel htmlFor="label">{t("addAdjustment.labelLabel")}</FieldLabel>
+            <Input
+              id="label"
+              name="label"
+              placeholder={t("addAdjustment.labelPlaceholder")}
+              required
+            />
           </Field>
           <Field>
-            <FieldLabel htmlFor="amount">Amount (PKR)</FieldLabel>
+            <FieldLabel htmlFor="amount">{t("addAdjustment.amountLabel")}</FieldLabel>
             <Input id="amount" name="amount" type="number" min="1" step="0.01" required />
           </Field>
           <DialogFooter>
             <Button type="submit" disabled={pending}>
-              {pending ? "Adding…" : "Add"}
+              {pending ? t("addAdjustment.submitPending") : t("addAdjustment.submit")}
             </Button>
           </DialogFooter>
         </form>
@@ -233,6 +252,7 @@ function AddAdjustmentDialog({ salaryRunId }: { salaryRunId: string }) {
 }
 
 function MarkPaidDialog({ salaryRunId }: { salaryRunId: string }) {
+  const t = useTranslations("Payroll");
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(markPaid, {} as PayrollActionState);
 
@@ -241,12 +261,12 @@ function MarkPaidDialog({ salaryRunId }: { salaryRunId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm">Mark paid</Button>
+        <Button size="sm">{t("markPaid.trigger")}</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Mark as paid</DialogTitle>
-          <DialogDescription>Creates the matching ledger expense entry automatically.</DialogDescription>
+          <DialogTitle>{t("markPaid.title")}</DialogTitle>
+          <DialogDescription>{t("markPaid.description")}</DialogDescription>
         </DialogHeader>
         <form
           action={async (formData) => {
@@ -257,27 +277,27 @@ function MarkPaidDialog({ salaryRunId }: { salaryRunId: string }) {
         >
           <input type="hidden" name="salary_run_id" value={salaryRunId} />
           <Field>
-            <FieldLabel htmlFor="payment_method">Payment method</FieldLabel>
+            <FieldLabel htmlFor="payment_method">{t("markPaid.paymentMethodLabel")}</FieldLabel>
             <Select name="payment_method" defaultValue="cash">
               <SelectTrigger id="payment_method" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="cash">Cash</SelectItem>
-                <SelectItem value="bank">Bank</SelectItem>
-                <SelectItem value="jazzcash">JazzCash</SelectItem>
-                <SelectItem value="easypaisa">Easypaisa</SelectItem>
-                <SelectItem value="cheque">Cheque</SelectItem>
+                <SelectItem value="cash">{t("paymentMethod.cash")}</SelectItem>
+                <SelectItem value="bank">{t("paymentMethod.bank")}</SelectItem>
+                <SelectItem value="jazzcash">{t("paymentMethod.jazzcash")}</SelectItem>
+                <SelectItem value="easypaisa">{t("paymentMethod.easypaisa")}</SelectItem>
+                <SelectItem value="cheque">{t("paymentMethod.cheque")}</SelectItem>
               </SelectContent>
             </Select>
           </Field>
           <Field>
-            <FieldLabel htmlFor="paid_date">Paid date</FieldLabel>
+            <FieldLabel htmlFor="paid_date">{t("markPaid.paidDateLabel")}</FieldLabel>
             <Input id="paid_date" name="paid_date" type="date" required />
           </Field>
           <DialogFooter>
             <Button type="submit" disabled={pending}>
-              {pending ? "Marking…" : "Mark paid"}
+              {pending ? t("markPaid.submitPending") : t("markPaid.submit")}
             </Button>
           </DialogFooter>
         </form>
@@ -287,6 +307,7 @@ function MarkPaidDialog({ salaryRunId }: { salaryRunId: string }) {
 }
 
 function VoidRunDialog({ salaryRunId }: { salaryRunId: string }) {
+  const t = useTranslations("Payroll");
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(voidRun, {} as PayrollActionState);
 
@@ -296,16 +317,13 @@ function VoidRunDialog({ salaryRunId }: { salaryRunId: string }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="destructive" size="sm" className="ml-2">
-          Void
+          {t("voidRun.trigger")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Void this run</DialogTitle>
-          <DialogDescription>
-            Reverses any loan repayment and voids the linked ledger entry if it was paid. Attendance
-            for this employee&apos;s month unlocks. History remains visible forever.
-          </DialogDescription>
+          <DialogTitle>{t("voidRun.title")}</DialogTitle>
+          <DialogDescription>{t("voidRun.description")}</DialogDescription>
         </DialogHeader>
         <form
           action={async (formData) => {
@@ -316,12 +334,12 @@ function VoidRunDialog({ salaryRunId }: { salaryRunId: string }) {
         >
           <input type="hidden" name="salary_run_id" value={salaryRunId} />
           <Field>
-            <FieldLabel htmlFor="reason">Reason</FieldLabel>
+            <FieldLabel htmlFor="reason">{t("voidRun.reasonLabel")}</FieldLabel>
             <Input id="reason" name="reason" required />
           </Field>
           <DialogFooter>
             <Button type="submit" variant="destructive" disabled={pending}>
-              {pending ? "Voiding…" : "Void"}
+              {pending ? t("voidRun.submitPending") : t("voidRun.submit")}
             </Button>
           </DialogFooter>
         </form>

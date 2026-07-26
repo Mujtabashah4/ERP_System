@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Document, Page, View, Text, pdf } from "@react-pdf/renderer";
 import { FileDown, Sheet } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { formatPkr } from "@/lib/format";
 import { rowsToCsv } from "@/lib/csv";
@@ -20,52 +21,76 @@ type Booking = {
   customer_name: string;
 };
 
+type Labels = {
+  reportTitle: string;
+  bookingNo: string;
+  customer: string;
+  date: string;
+  status: string;
+  scheme: string;
+  total: string;
+  advance: string;
+  totalRow: string;
+  statusValues: Record<string, string>;
+  footerText: string;
+};
+
 const COLS = ["16%", "26%", "12%", "16%", "12%", "9%", "9%"] as const;
+const BOOKING_STATUS_KEYS = [
+  "inquiry",
+  "confirmed",
+  "advance_received",
+  "in_production",
+  "ready",
+  "delivered",
+  "completed",
+  "cancelled",
+] as const;
 
 function BookingsDocument({
   orgName,
   periodLabel,
   bookings,
   totalAmount,
-  generatedBy,
+  labels,
 }: {
   orgName: string;
   periodLabel: string;
   bookings: Booking[];
   totalAmount: number;
-  generatedBy: string;
+  labels: Labels;
 }) {
   return (
     <Document>
       <Page size="A4" orientation="landscape" style={reportPdfStyles.page}>
-        <ReportHeader orgName={orgName} reportTitle="Bookings Report" periodLabel={periodLabel} />
+        <ReportHeader orgName={orgName} reportTitle={labels.reportTitle} periodLabel={periodLabel} />
 
         <View style={reportPdfStyles.tableHeader}>
-          <Text style={{ width: COLS[0] }}>Booking #</Text>
-          <Text style={{ width: COLS[1] }}>Customer</Text>
-          <Text style={{ width: COLS[2] }}>Date</Text>
-          <Text style={{ width: COLS[3] }}>Status</Text>
-          <Text style={{ width: COLS[4] }}>Scheme</Text>
-          <Text style={{ width: COLS[5], textAlign: "right" }}>Total</Text>
-          <Text style={{ width: COLS[6], textAlign: "right" }}>Advance</Text>
+          <Text style={{ width: COLS[0] }}>{labels.bookingNo}</Text>
+          <Text style={{ width: COLS[1] }}>{labels.customer}</Text>
+          <Text style={{ width: COLS[2] }}>{labels.date}</Text>
+          <Text style={{ width: COLS[3] }}>{labels.status}</Text>
+          <Text style={{ width: COLS[4] }}>{labels.scheme}</Text>
+          <Text style={{ width: COLS[5], textAlign: "right" }}>{labels.total}</Text>
+          <Text style={{ width: COLS[6], textAlign: "right" }}>{labels.advance}</Text>
         </View>
         {bookings.map((b) => (
           <View key={b.id} style={reportPdfStyles.tableRow}>
             <Text style={{ width: COLS[0] }}>{b.booking_no}</Text>
             <Text style={{ width: COLS[1] }}>{b.customer_name}</Text>
             <Text style={{ width: COLS[2] }}>{b.booking_date}</Text>
-            <Text style={{ width: COLS[3] }}>{b.status.replace("_", " ")}</Text>
+            <Text style={{ width: COLS[3] }}>{labels.statusValues[b.status] ?? b.status}</Text>
             <Text style={{ width: COLS[4] }}>{b.subsidy_scheme ?? "none"}</Text>
             <Text style={{ width: COLS[5], textAlign: "right" }}>{formatPkr(b.total_amount)}</Text>
             <Text style={{ width: COLS[6], textAlign: "right" }}>{formatPkr(b.advance_amount)}</Text>
           </View>
         ))}
         <View style={reportPdfStyles.totalRow}>
-          <Text style={{ width: "88%" }}>Total ({bookings.length} bookings)</Text>
+          <Text style={{ width: "88%" }}>{labels.totalRow}</Text>
           <Text style={{ width: "12%", textAlign: "right" }}>{formatPkr(totalAmount)}</Text>
         </View>
 
-        <ReportFooter generatedBy={generatedBy} generatedAt={formatGeneratedAt()} />
+        <ReportFooter text={labels.footerText} />
       </Page>
     </Document>
   );
@@ -85,17 +110,34 @@ export function BookingsReportExport({
   generatedBy: string;
 }) {
   const [pending, setPending] = useState(false);
+  const t = useTranslations("Reports");
 
   async function handlePdf() {
     setPending(true);
     try {
+      const statusValues = Object.fromEntries(
+        BOOKING_STATUS_KEYS.map((key) => [key, t(`bookings.status.${key}`)])
+      );
+      const labels: Labels = {
+        reportTitle: t("bookings.pdf.title"),
+        bookingNo: t("bookings.pdf.bookingNo"),
+        customer: t("bookings.pdf.customer"),
+        date: t("bookings.pdf.date"),
+        status: t("bookings.pdf.status"),
+        scheme: t("bookings.pdf.scheme"),
+        total: t("bookings.pdf.total"),
+        advance: t("bookings.pdf.advance"),
+        totalRow: t("bookings.pdf.totalRow", { count: bookings.length }),
+        statusValues,
+        footerText: t("pdfKit.generatedBy", { generatedBy, generatedAt: formatGeneratedAt() }),
+      };
       const blob = await pdf(
         <BookingsDocument
           orgName={orgName}
           periodLabel={periodLabel}
           bookings={bookings}
           totalAmount={totalAmount}
-          generatedBy={generatedBy}
+          labels={labels}
         />
       ).toBlob();
       downloadBlob(blob, `bookings-report.pdf`);
@@ -123,11 +165,11 @@ export function BookingsReportExport({
     <div className="flex gap-2">
       <Button type="button" variant="outline" onClick={handleCsv} disabled={bookings.length === 0}>
         <Sheet className="size-4" />
-        CSV
+        {t("common.csv")}
       </Button>
       <Button type="button" variant="outline" onClick={handlePdf} disabled={pending || bookings.length === 0}>
         <FileDown className="size-4" />
-        {pending ? "Generating…" : "PDF"}
+        {pending ? t("common.generating") : t("common.pdf")}
       </Button>
     </div>
   );

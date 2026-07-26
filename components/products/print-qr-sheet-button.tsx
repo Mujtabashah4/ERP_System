@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Document, Page, View, Text, Image, StyleSheet, pdf } from "@react-pdf/renderer";
 import { Printer } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { productUrl, qrDataUrl } from "@/lib/qr";
 import { Button } from "@/components/ui/button";
 
@@ -18,6 +19,7 @@ type ProductRef = { id: string; sku: string; name: string };
 
 export function PrintQrSheetButton({ products }: { products: ProductRef[] }) {
   const [pending, setPending] = useState(false);
+  const t = useTranslations("Products");
 
   async function handlePrint() {
     setPending(true);
@@ -56,7 +58,7 @@ export function PrintQrSheetButton({ products }: { products: ProductRef[] }) {
   return (
     <Button type="button" onClick={handlePrint} disabled={pending || products.length === 0}>
       <Printer className="size-4" />
-      {pending ? "Generating…" : `Print QR sheet (${products.length})`}
+      {pending ? t("generating") : t("printQrSheet", { count: products.length })}
     </Button>
   );
 }

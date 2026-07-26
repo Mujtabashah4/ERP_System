@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Pencil, Package } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +36,7 @@ export default async function ProductDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const user = await requireUser();
+  const t = await getTranslations("Products");
   const { id } = await params;
   const supabase = await createClient();
 
@@ -56,7 +58,7 @@ export default async function ProductDetailPage({
         <div>
           <div className="flex items-center gap-3">
             <h1 className="font-display text-4xl text-primary">{product.name}</h1>
-            <Badge variant={STATUS_VARIANT[product.status] ?? "outline"}>{product.status}</Badge>
+            <Badge variant={STATUS_VARIANT[product.status] ?? "outline"}>{t(`status.${product.status}`)}</Badge>
           </div>
           <p className="text-muted-foreground">
             {product.sku} · {product.category}
@@ -67,7 +69,7 @@ export default async function ProductDetailPage({
           <Button asChild variant="outline">
             <Link href={`/products/${id}/edit`}>
               <Pencil className="size-4" />
-              Edit
+              {t("detail.edit")}
             </Link>
           </Button>
         ) : null}
@@ -75,41 +77,44 @@ export default async function ProductDetailPage({
 
       <Tabs defaultValue="details">
         <TabsList>
-          <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="qr">QR &amp; Print</TabsTrigger>
-          {canSeeAudit ? <TabsTrigger value="history">History</TabsTrigger> : null}
+          <TabsTrigger value="details">{t("detail.tabDetails")}</TabsTrigger>
+          <TabsTrigger value="qr">{t("detail.tabQr")}</TabsTrigger>
+          {canSeeAudit ? <TabsTrigger value="history">{t("detail.tabHistory")}</TabsTrigger> : null}
         </TabsList>
 
         <TabsContent value="details" className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <Card className="lg:col-span-2">
               <CardHeader>
-                <CardTitle>Overview</CardTitle>
+                <CardTitle>{t("detail.overview")}</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
                 {product.short_description ? (
                   <p className="text-sm">{product.short_description}</p>
                 ) : null}
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  <Field label="Price" value={product.price != null ? formatPkr(product.price) : "—"} />
-                  <Field label="Public price" value={product.show_price_public ? "Shown" : "Hidden"} />
+                  <Field label={t("detail.price")} value={product.price != null ? formatPkr(product.price) : "—"} />
                   <Field
-                    label="Stock"
-                    value={`${product.stock_qty} (alert ≤ ${product.low_stock_threshold})`}
+                    label={t("detail.publicPrice")}
+                    value={product.show_price_public ? t("detail.shown") : t("detail.hidden")}
                   />
                   <Field
-                    label="Subsidy"
+                    label={t("detail.stock")}
+                    value={t("detail.stockValue", { qty: product.stock_qty, threshold: product.low_stock_threshold })}
+                  />
+                  <Field
+                    label={t("detail.subsidy")}
                     value={
                       product.subsidy_eligible
                         ? product.subsidy_schemes.length > 0
                           ? product.subsidy_schemes.join(", ")
-                          : "Eligible"
-                        : "Not eligible"
+                          : t("detail.eligible")
+                        : t("detail.notEligible")
                     }
                   />
                   <Field
-                    label="Scans"
-                    value={`${product.qr_scan_count} total`}
+                    label={t("detail.scans")}
+                    value={t("detail.scansValue", { count: product.qr_scan_count })}
                   />
                 </div>
                 {product.description ? (
@@ -119,7 +124,7 @@ export default async function ProductDetailPage({
                 ) : null}
                 {specs.length > 0 ? (
                   <div>
-                    <div className="mb-2 text-xs font-medium text-muted-foreground">Specs</div>
+                    <div className="mb-2 text-xs font-medium text-muted-foreground">{t("detail.specs")}</div>
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
                       {specs.map(([key, value]) => (
                         <div key={key} className="contents">
@@ -135,7 +140,7 @@ export default async function ProductDetailPage({
 
             <Card>
               <CardHeader>
-                <CardTitle>Photos</CardTitle>
+                <CardTitle>{t("detail.photos")}</CardTitle>
               </CardHeader>
               <CardContent>
                 {product.images.length === 0 ? (
@@ -158,7 +163,7 @@ export default async function ProductDetailPage({
           {lowStock ? (
             <Card className="border-destructive/40">
               <CardContent className="flex items-center gap-2 text-sm text-destructive">
-                Stock is at or below the low-stock threshold.
+                {t("detail.lowStockWarning")}
               </CardContent>
             </Card>
           ) : null}
@@ -166,7 +171,7 @@ export default async function ProductDetailPage({
           {canDelete && product.status !== "discontinued" ? (
             <Card>
               <CardHeader>
-                <CardTitle>Discontinue</CardTitle>
+                <CardTitle>{t("detail.discontinue")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <DeleteProductForm productId={product.id} />

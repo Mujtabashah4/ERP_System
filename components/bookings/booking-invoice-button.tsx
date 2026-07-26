@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Document, Page, View, Text, StyleSheet, pdf } from "@react-pdf/renderer";
 import { FileDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { formatPkr } from "@/lib/format";
 
@@ -42,7 +43,23 @@ type InvoiceData = {
   paidAmount: number;
 };
 
-function InvoiceDocument({ data }: { data: InvoiceData }) {
+// InvoiceDocument is rendered by pdf() outside the calling component's JSX
+// tree, so it can't call useTranslations itself — the labels are resolved
+// in BookingInvoiceButton (where the hook is valid) and passed down here.
+type InvoiceLabels = {
+  invoiceTitle: string;
+  customer: string;
+  date: string;
+  subsidyScheme: string;
+  item: string;
+  qty: string;
+  unitPrice: string;
+  total: string;
+  paid: string;
+  balanceDue: string;
+};
+
+function InvoiceDocument({ data, labels }: { data: InvoiceData; labels: InvoiceLabels }) {
   const balance = data.totalAmount - data.paidAmount;
   return (
     <Document>
@@ -54,23 +71,23 @@ function InvoiceDocument({ data }: { data: InvoiceData }) {
             {data.org.phone ? <Text style={styles.orgMeta}>{data.org.phone}</Text> : null}
           </View>
           <View>
-            <Text style={styles.title}>INVOICE</Text>
+            <Text style={styles.title}>{labels.invoiceTitle}</Text>
             <Text style={styles.orgMeta}>{data.booking.booking_no}</Text>
           </View>
         </View>
 
         <View style={styles.section}>
           <View style={styles.row}>
-            <Text style={styles.label}>Customer</Text>
+            <Text style={styles.label}>{labels.customer}</Text>
             <Text>{data.booking.customer_name}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.label}>Date</Text>
+            <Text style={styles.label}>{labels.date}</Text>
             <Text>{data.booking.booking_date}</Text>
           </View>
           {data.booking.subsidy_scheme && data.booking.subsidy_scheme !== "none" ? (
             <View style={styles.row}>
-              <Text style={styles.label}>Subsidy scheme</Text>
+              <Text style={styles.label}>{labels.subsidyScheme}</Text>
               <Text>
                 {data.booking.subsidy_scheme}
                 {data.booking.subsidy_ref ? ` — ${data.booking.subsidy_ref}` : ""}
@@ -80,10 +97,10 @@ function InvoiceDocument({ data }: { data: InvoiceData }) {
         </View>
 
         <View style={styles.tableHeader}>
-          <Text style={styles.colItem}>Item</Text>
-          <Text style={styles.colQty}>Qty</Text>
-          <Text style={styles.colPrice}>Unit price</Text>
-          <Text style={styles.colTotal}>Total</Text>
+          <Text style={styles.colItem}>{labels.item}</Text>
+          <Text style={styles.colQty}>{labels.qty}</Text>
+          <Text style={styles.colPrice}>{labels.unitPrice}</Text>
+          <Text style={styles.colTotal}>{labels.total}</Text>
         </View>
         {data.items.map((item, i) => (
           <View key={i} style={styles.tableRow}>
@@ -98,15 +115,15 @@ function InvoiceDocument({ data }: { data: InvoiceData }) {
 
         <View style={styles.totals}>
           <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>Total</Text>
+            <Text style={styles.totalLabel}>{labels.total}</Text>
             <Text>{formatPkr(data.totalAmount)}</Text>
           </View>
           <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>Paid</Text>
+            <Text style={styles.totalLabel}>{labels.paid}</Text>
             <Text>{formatPkr(data.paidAmount)}</Text>
           </View>
           <View style={styles.balanceRow}>
-            <Text style={{ fontWeight: 700 }}>Balance due</Text>
+            <Text style={{ fontWeight: 700 }}>{labels.balanceDue}</Text>
             <Text style={{ fontWeight: 700 }}>{formatPkr(balance)}</Text>
           </View>
         </View>
@@ -118,12 +135,29 @@ function InvoiceDocument({ data }: { data: InvoiceData }) {
 }
 
 export function BookingInvoiceButton({ data }: { data: InvoiceData }) {
+  const t = useTranslations("Bookings");
   const [pending, setPending] = useState(false);
+
+  const labels: InvoiceLabels = useMemo(
+    () => ({
+      invoiceTitle: t("invoiceTitle"),
+      customer: t("customerLabel"),
+      date: t("dateLabel"),
+      subsidyScheme: t("subsidySchemeLabel"),
+      item: t("itemColumn"),
+      qty: t("qtyColumn"),
+      unitPrice: t("unitPriceLabel"),
+      total: t("total"),
+      paid: t("paid"),
+      balanceDue: t("balanceDue"),
+    }),
+    [t]
+  );
 
   async function handleDownload() {
     setPending(true);
     try {
-      const blob = await pdf(<InvoiceDocument data={data} />).toBlob();
+      const blob = await pdf(<InvoiceDocument data={data} labels={labels} />).toBlob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -138,7 +172,7 @@ export function BookingInvoiceButton({ data }: { data: InvoiceData }) {
   return (
     <Button type="button" variant="outline" onClick={handleDownload} disabled={pending}>
       <FileDown className="size-4" />
-      {pending ? "Generating…" : "Download invoice"}
+      {pending ? t("generating") : t("downloadInvoice")}
     </Button>
   );
 }

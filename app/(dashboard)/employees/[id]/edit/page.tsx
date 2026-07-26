@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { updateEmployee } from "@/lib/actions/employees";
@@ -11,6 +12,7 @@ export default async function EditEmployeePage({
   params: Promise<{ id: string }>;
 }) {
   await requirePermission("employees.write");
+  const t = await getTranslations("Employees");
   const { id } = await params;
 
   const supabase = await createClient();
@@ -23,11 +25,13 @@ export default async function EditEmployeePage({
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="font-display text-4xl text-primary">Edit {employee.full_name}</h1>
+        <h1 className="font-display text-4xl text-primary">
+          {t("editTitle", { name: employee.full_name })}
+        </h1>
       </div>
       <Card className="max-w-3xl">
         <CardHeader>
-          <CardTitle>Profile</CardTitle>
+          <CardTitle>{t("tabs.profile")}</CardTitle>
         </CardHeader>
         <CardContent>
           <EmployeeForm action={updateEmployee.bind(null, id)} employee={employee} />
