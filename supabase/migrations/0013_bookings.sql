@@ -37,7 +37,7 @@ create table public.booking_items (
   product_id uuid not null references public.products (id),
   quantity int not null default 1 check (quantity > 0),
   unit_price numeric(12, 2) not null check (unit_price >= 0),
-  line_total numeric(12, 2) generated always as (quantity * unit_price) stored
+  line_total numeric(12, 2) generated always as (quantity * unit_price) stored not null
 );
 
 create index on public.booking_items (booking_id);
@@ -104,12 +104,12 @@ create policy "booking_events: bookings.read views"
 create or replace function public.create_booking (
   p_customer_id uuid,
   p_subsidy_scheme text,
-  p_subsidy_ref text,
   p_booking_date date,
-  p_expected_delivery date,
   p_advance_amount numeric,
-  p_notes text,
-  p_items jsonb -- [{product_id, quantity, unit_price}, ...]
+  p_items jsonb, -- [{product_id, quantity, unit_price}, ...]
+  p_subsidy_ref text default null,
+  p_expected_delivery date default null,
+  p_notes text default null
 )
 returns uuid
 language plpgsql

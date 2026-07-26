@@ -184,7 +184,7 @@ export type Database = {
         Row: {
           booking_id: string
           id: string
-          line_total: number | null
+          line_total: number
           product_id: string
           quantity: number
           unit_price: number
@@ -192,7 +192,7 @@ export type Database = {
         Insert: {
           booking_id: string
           id?: string
-          line_total?: number | null
+          line_total?: number
           product_id: string
           quantity?: number
           unit_price: number
@@ -200,7 +200,7 @@ export type Database = {
         Update: {
           booking_id?: string
           id?: string
-          line_total?: number | null
+          line_total?: number
           product_id?: string
           quantity?: number
           unit_price?: number
@@ -1134,10 +1134,10 @@ export type Database = {
           p_advance_amount: number
           p_booking_date: string
           p_customer_id: string
-          p_expected_delivery: string
+          p_expected_delivery?: string
           p_items: Json
-          p_notes: string
-          p_subsidy_ref: string
+          p_notes?: string
+          p_subsidy_ref?: string
           p_subsidy_scheme: string
         }
         Returns: string

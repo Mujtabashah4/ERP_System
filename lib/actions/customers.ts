@@ -65,6 +65,23 @@ export async function createCustomer(
   redirect(`/customers/${data.id}`);
 }
 
+/** Non-redirecting create, for inline "new customer" from the booking form. */
+export async function createCustomerInline(name: string): Promise<{ id: string } | { error: string }> {
+  const user = await requirePermission("customers.write");
+  const trimmed = name.trim();
+  if (!trimmed) return { error: "Customer name is required." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("customers")
+    .insert({ name: trimmed, created_by: user.id })
+    .select("id")
+    .single();
+
+  if (error) return { error: error.message };
+  return { id: data.id };
+}
+
 export async function updateCustomer(
   id: string,
   _prevState: CustomerFormState,

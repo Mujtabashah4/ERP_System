@@ -4,6 +4,7 @@ import { Pencil } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { formatPkr } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,6 +16,17 @@ const TYPE_VARIANT: Record<string, "default" | "secondary" | "outline"> = {
   dealer: "secondary",
   government: "secondary",
   other: "outline",
+};
+
+const BOOKING_STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "destructive"> = {
+  inquiry: "outline",
+  confirmed: "secondary",
+  advance_received: "secondary",
+  in_production: "default",
+  ready: "default",
+  delivered: "default",
+  completed: "default",
+  cancelled: "destructive",
 };
 
 export default async function CustomerDetailPage({
@@ -34,6 +46,17 @@ export default async function CustomerDetailPage({
 
   const canWrite = hasPermission(user.role, "customers.write");
   const canSeeAudit = hasPermission(user.role, "audit.read");
+  const canSeeBookings = hasPermission(user.role, "bookings.read");
+
+  const { data: bookings } = canSeeBookings
+    ? await supabase
+        .from("bookings")
+        .select("id, booking_no, status, booking_date, total_amount")
+        .eq("customer_id", id)
+        .order("booking_date", { ascending: false })
+    : { data: null };
+
+  const bookingTotal = (bookings ?? []).reduce((sum, b) => sum + b.total_amount, 0);
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -90,8 +113,41 @@ export default async function CustomerDetailPage({
           ) : null}
         </TabsContent>
 
-        <TabsContent value="bookings">
-          <EmptyModuleNotice text="Booking history and totals for this customer will show here once the Bookings module is built." />
+        <TabsContent value="bookings" className="flex flex-col gap-4">
+          {!canSeeBookings ? (
+            <EmptyModuleNotice text="You don't have permission to view bookings." />
+          ) : (bookings ?? []).length === 0 ? (
+            <EmptyModuleNotice text="No bookings yet." />
+          ) : (
+            <>
+              <Card>
+                <CardContent className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Total booked, all time</span>
+                  <span className="text-lg font-semibold">{formatPkr(bookingTotal)}</span>
+                </CardContent>
+              </Card>
+              <div className="flex flex-col gap-2">
+                {(bookings ?? []).map((b) => (
+                  <Link
+                    key={b.id}
+                    href={`/bookings/${b.id}`}
+                    className="flex items-center justify-between rounded-lg border border-border bg-card p-3 text-sm hover:border-primary"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="font-medium">{b.booking_no}</span>
+                      <Badge variant={BOOKING_STATUS_VARIANT[b.status] ?? "outline"}>
+                        {b.status.replace("_", " ")}
+                      </Badge>
+                    </span>
+                    <span className="flex items-center gap-3 text-muted-foreground">
+                      {b.booking_date}
+                      <span className="font-medium text-foreground">{formatPkr(b.total_amount)}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
         </TabsContent>
 
         {canSeeAudit ? (

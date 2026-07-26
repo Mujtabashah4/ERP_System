@@ -35,7 +35,7 @@ const KPIS: Kpi[] = [
 const QUICK_ACTIONS = [
   { href: "/attendance", key: "markAttendance" as const, icon: CalendarCheck, permission: "attendance.write" as const },
   { href: "/ledger", key: "addExpense" as const, icon: PlusCircle, permission: "ledger.write" as const },
-  { href: "/bookings", key: "newBooking" as const, icon: ClipboardList, permission: "bookings.write" as const },
+  { href: "/bookings/new", key: "newBooking" as const, icon: ClipboardList, permission: "bookings.write" as const },
   { href: "/products/scan", key: "scanProduct" as const, icon: ScanLine, permission: "products.read" as const },
 ];
 
