@@ -82,6 +82,22 @@ function extractNewImageFiles(formData: FormData): File[] {
   return formData.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
 }
 
+/** Looks up a product id by exact SKU, for the scan page's manual fallback. */
+export async function findProductBySku(sku: string): Promise<{ id: string } | { error: string }> {
+  await requirePermission("products.read");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("products")
+    .select("id")
+    .eq("sku", sku.trim())
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  if (error) return { error: error.message };
+  if (!data) return { error: `No product with SKU "${sku}".` };
+  return { id: data.id };
+}
+
 /** Next `RK-P-###` after the highest existing sequential product code. */
 export async function suggestProductSku(): Promise<string> {
   await requirePermission("products.read");
