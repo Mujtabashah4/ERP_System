@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { maskCnic } from "@/lib/format";
+import { maskCnic, maskPhone } from "@/lib/format";
 
 export type AuditRow = {
   id: number;
@@ -13,14 +13,14 @@ export type AuditRow = {
   changed_by_user: { full_name: string } | null;
 };
 
-const MASKED_FIELDS = new Set(["cnic"]);
 // Bookkeeping columns every table has — never meaningful to a human reading
 // a diff, so drop them from the displayed field list.
 const NOISE_FIELDS = new Set(["updated_at", "created_at"]);
 
 function formatValue(field: string, value: unknown): string {
   if (value === null || value === undefined || value === "") return "empty";
-  if (MASKED_FIELDS.has(field) && typeof value === "string") return maskCnic(value);
+  if (field === "cnic" && typeof value === "string") return maskCnic(value);
+  if (field === "phone" && typeof value === "string") return maskPhone(value);
   if (typeof value === "boolean") return value ? "yes" : "no";
   return String(value);
 }

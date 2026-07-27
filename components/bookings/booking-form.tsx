@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { formatPkr } from "@/lib/format";
+import { formatPkr, maskPhone } from "@/lib/format";
 
 type CustomerOption = { id: string; name: string; phone: string | null };
 type ProductOption = { id: string; sku: string; name: string; price: number | null };
@@ -143,7 +143,7 @@ export function BookingForm({
           <datalist id="customer-options">
             {customers.map((c) => (
               <option key={c.id} value={c.name}>
-                {c.phone ?? ""}
+                {c.phone ? maskPhone(c.phone) : ""}
               </option>
             ))}
           </datalist>

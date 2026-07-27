@@ -10,6 +10,16 @@ export function maskCnic(cnic: string | null | undefined): string {
   return `${first}-*****${middle.slice(-2)}-${last}`;
 }
 
+// Spec §3.4 groups phone numbers with CNIC for list masking. Phone isn't a
+// strictly-validated format (free text across employees/customers), so this
+// masks by position rather than a fixed pattern — full value stays visible
+// on detail pages the same way CNIC does.
+export function maskPhone(phone: string | null | undefined): string {
+  if (!phone) return "—";
+  if (phone.length < 7) return phone;
+  return `${phone.slice(0, 4)}***${phone.slice(-3)}`;
+}
+
 export function formatPkr(amount: number | null | undefined): string {
   if (amount === null || amount === undefined) return "—";
   return new Intl.NumberFormat("en-PK", {

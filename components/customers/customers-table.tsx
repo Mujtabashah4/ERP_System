@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { maskPhone } from "@/lib/format";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Customer = Database["public"]["Tables"]["customers"]["Row"];
@@ -68,7 +69,7 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
       {
         accessorKey: "phone",
         header: t("columns.phone"),
-        cell: ({ getValue }) => (getValue() as string | null) ?? "—",
+        cell: ({ getValue }) => maskPhone(getValue() as string | null),
       },
       {
         id: "location",
