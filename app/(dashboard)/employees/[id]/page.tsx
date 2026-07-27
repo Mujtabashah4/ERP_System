@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
@@ -28,6 +29,15 @@ const STATUS_LABEL_KEY: Record<string, "active" | "onLeave" | "terminated" | "re
   resigned: "resigned",
 };
 
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+
 export default async function EmployeeDetailPage({
   params,
 }: {
@@ -49,6 +59,11 @@ export default async function EmployeeDetailPage({
   const canDeactivate = hasPermission(user.role, "employees.delete");
   const canSeeSalary = hasPermission(user.role, "payroll.read");
   const canSeeAudit = hasPermission(user.role, "audit.read");
+
+  const photoUrl = employee.photo_url
+    ? (await supabase.storage.from("employee-photos").createSignedUrl(employee.photo_url, 3600)).data
+        ?.signedUrl
+    : null;
 
   let salaryRuns: SalaryHistoryRun[] = [];
   let salaryAdjustments: { salaryRunId: string; kind: "bonus" | "deduction"; label: string; amount: number }[] = [];
@@ -123,17 +138,26 @@ export default async function EmployeeDetailPage({
   return (
     <div className="flex flex-col gap-6 p-6">
       <div className="flex items-start justify-between">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="font-display text-4xl text-primary">{employee.full_name}</h1>
-            <Badge variant={STATUS_VARIANT[employee.employment_status]}>
-              {t(`status.${STATUS_LABEL_KEY[employee.employment_status]}`)}
-            </Badge>
+        <div className="flex items-center gap-4">
+          <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-lg text-muted-foreground">
+            {photoUrl ? (
+              <Image src={photoUrl} alt="" fill className="object-cover" unoptimized />
+            ) : (
+              initials(employee.full_name)
+            )}
           </div>
-          <p className="text-muted-foreground">
-            {employee.emp_code} · {employee.designation}
-            {employee.department ? ` · ${employee.department}` : ""}
-          </p>
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="font-display text-4xl text-primary">{employee.full_name}</h1>
+              <Badge variant={STATUS_VARIANT[employee.employment_status]}>
+                {t(`status.${STATUS_LABEL_KEY[employee.employment_status]}`)}
+              </Badge>
+            </div>
+            <p className="text-muted-foreground">
+              {employee.emp_code} · {employee.designation}
+              {employee.department ? ` · ${employee.department}` : ""}
+            </p>
+          </div>
         </div>
         {canWrite ? (
           <Button asChild variant="outline">

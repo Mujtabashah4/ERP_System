@@ -22,6 +22,11 @@ export default async function EditEmployeePage({
     notFound();
   }
 
+  const currentPhotoUrl = employee.photo_url
+    ? (await supabase.storage.from("employee-photos").createSignedUrl(employee.photo_url, 3600)).data
+        ?.signedUrl
+    : null;
+
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
@@ -34,7 +39,11 @@ export default async function EditEmployeePage({
           <CardTitle>{t("tabs.profile")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <EmployeeForm action={updateEmployee.bind(null, id)} employee={employee} />
+          <EmployeeForm
+            action={updateEmployee.bind(null, id)}
+            employee={employee}
+            currentPhotoUrl={currentPhotoUrl}
+          />
         </CardContent>
       </Card>
     </div>

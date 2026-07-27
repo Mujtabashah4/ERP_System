@@ -11,6 +11,32 @@ export type EmployeeFormState = {
   fieldErrors?: Partial<Record<keyof typeof employeeSchema.shape, string>>;
 };
 
+type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * Private bucket (spec §4.2) — returns the Storage PATH, not a public URL.
+ * Every read goes through a server-generated signed URL instead, gated by
+ * the same employees.read permission as the row (see the "employee-photos:
+ * employees.read can view" RLS policy, 0018_employee_photos_storage.sql).
+ */
+async function uploadEmployeePhoto(
+  supabase: ServerSupabase,
+  employeeId: string,
+  file: File
+): Promise<string> {
+  const path = `${employeeId}/${Date.now()}.jpg`;
+  const { error } = await supabase.storage
+    .from("employee-photos")
+    .upload(path, file, { contentType: "image/jpeg", upsert: true });
+  if (error) throw new Error(error.message);
+  return path;
+}
+
+function extractPhotoFile(formData: FormData): File | null {
+  const file = formData.get("photo");
+  return file instanceof File && file.size > 0 ? file : null;
+}
+
 /**
  * Next numeric suffix after the highest existing `RK-###` code. Good enough
  * for a single factory's headcount; string ordering only stays numerically
@@ -94,6 +120,20 @@ export async function createEmployee(
     return { error: error.message };
   }
 
+  const photo = extractPhotoFile(formData);
+  if (photo) {
+    try {
+      const path = await uploadEmployeePhoto(supabase, data.id, photo);
+      const { error: photoError } = await supabase
+        .from("employees")
+        .update({ photo_url: path })
+        .eq("id", data.id);
+      if (photoError) return { error: photoError.message };
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : "Photo upload failed." };
+    }
+  }
+
   revalidatePath("/employees");
   redirect(`/employees/${data.id}`);
 }
@@ -111,12 +151,26 @@ export async function updateEmployee(
   }
 
   const supabase = await createClient();
+
+  let photo_url: string | null | undefined;
+  const photo = extractPhotoFile(formData);
+  if (photo) {
+    try {
+      photo_url = await uploadEmployeePhoto(supabase, id, photo);
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : "Photo upload failed." };
+    }
+  } else if (formData.get("remove_photo") === "on") {
+    photo_url = null;
+  }
+
   const { error } = await supabase
     .from("employees")
     .update({
       ...parsed.data,
       cnic: parsed.data.cnic || null,
       date_left: parsed.data.date_left || null,
+      ...(photo_url !== undefined ? { photo_url } : {}),
     })
     .eq("id", id);
 

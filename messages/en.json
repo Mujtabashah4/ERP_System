@@ -81,6 +81,9 @@
     "previous": "Previous",
     "next": "Next",
     "cnicFormatPlaceholder": "12345-1234567-1",
+    "choosePhoto": "Choose photo",
+    "removePhoto": "Remove",
+    "compressingPhoto": "Compressing…",
     "tabs": {
       "profile": "Profile",
       "attendance": "Attendance",
@@ -89,6 +92,7 @@
       "history": "History"
     },
     "fields": {
+      "photo": "Photo",
       "empCode": "Employee code",
       "fullName": "Full name",
       "fatherName": "Father's name",

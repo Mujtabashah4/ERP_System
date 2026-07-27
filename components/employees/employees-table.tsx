@@ -14,7 +14,7 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,9 +50,12 @@ function initials(name: string) {
 export function EmployeesTable({
   employees,
   canSeeSalary,
+  photoUrls,
 }: {
   employees: Employee[];
   canSeeSalary: boolean;
+  /** employee id -> signed URL; employees.photo_url is a private Storage path. */
+  photoUrls: Record<string, string>;
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
@@ -78,6 +81,7 @@ export function EmployeesTable({
         cell: ({ row }) => (
           <Link href={`/employees/${row.original.id}`} className="flex items-center gap-3">
             <Avatar className="size-8">
+              {photoUrls[row.original.id] ? <AvatarImage src={photoUrls[row.original.id]} alt="" /> : null}
               <AvatarFallback className="text-xs">{initials(row.original.full_name)}</AvatarFallback>
             </Avatar>
             <div className="flex flex-col">
@@ -121,7 +125,7 @@ export function EmployeesTable({
     }
 
     return base;
-  }, [canSeeSalary, t]);
+  }, [canSeeSalary, t, photoUrls]);
 
   const table = useReactTable({
     data: employees,

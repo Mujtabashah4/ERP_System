@@ -81,6 +81,9 @@
     "previous": "پچھلا",
     "next": "اگلا",
     "cnicFormatPlaceholder": "12345-1234567-1",
+    "choosePhoto": "تصویر منتخب کریں",
+    "removePhoto": "ہٹائیں",
+    "compressingPhoto": "کمپریس کیا جا رہا ہے…",
     "tabs": {
       "profile": "پروفائل",
       "attendance": "حاضری",
@@ -89,6 +92,7 @@
       "history": "تاریخچہ"
     },
     "fields": {
+      "photo": "تصویر",
       "empCode": "ملازم کوڈ",
       "fullName": "پورا نام",
       "fatherName": "والد کا نام",

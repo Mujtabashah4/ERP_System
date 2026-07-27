@@ -1,7 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useActionState } from "react";
+import Image from "next/image";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { compressImage } from "@/lib/image-compress";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,22 +22,77 @@ import type { Database } from "@/lib/supabase/database.types";
 
 type Employee = Database["public"]["Tables"]["employees"]["Row"];
 
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+
 export function EmployeeForm({
   action,
   employee,
   suggestedCode,
+  currentPhotoUrl,
 }: {
   action: (state: EmployeeFormState, formData: FormData) => Promise<EmployeeFormState>;
   employee?: Employee;
   suggestedCode?: string;
+  /** Signed URL — employees.photo_url stores a private Storage path, not a public URL. */
+  currentPhotoUrl?: string | null;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.fieldErrors ?? {};
   const errorEntries = Object.entries(errors);
   const t = useTranslations("Employees");
 
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoRemoved, setPhotoRemoved] = useState(false);
+  const [compressing, setCompressing] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (photoPreview) URL.revokeObjectURL(photoPreview);
+    };
+  }, [photoPreview]);
+
+  async function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setCompressing(true);
+    try {
+      const blob = await compressImage(file, 800, 0.85);
+      const compressed = new File([blob], "photo.jpg", { type: "image/jpeg" });
+      setPhotoFile(compressed);
+      setPhotoPreview(URL.createObjectURL(compressed));
+      setPhotoRemoved(false);
+    } finally {
+      setCompressing(false);
+    }
+  }
+
+  function removePhoto() {
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+    setPhotoFile(null);
+    setPhotoPreview(null);
+    setPhotoRemoved(true);
+  }
+
+  function handleFormAction(formData: FormData) {
+    formData.delete("photo");
+    if (photoFile) formData.append("photo", photoFile);
+    formAction(formData);
+  }
+
+  const displayedPhoto = photoPreview ?? (photoRemoved ? null : currentPhotoUrl);
+
   return (
-    <form action={formAction} className="flex flex-col gap-8">
+    <form action={handleFormAction} className="flex flex-col gap-8">
       {state.error ? (
         <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {state.error}
@@ -51,6 +110,37 @@ export function EmployeeForm({
           </ul>
         </div>
       ) : null}
+
+      {photoRemoved ? <input type="hidden" name="remove_photo" value="on" /> : null}
+
+      <Field>
+        <FieldLabel>{t("fields.photo")}</FieldLabel>
+        <div className="flex items-center gap-4">
+          <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-lg text-muted-foreground">
+            {displayedPhoto ? (
+              <Image src={displayedPhoto} alt="" fill className="object-cover" unoptimized />
+            ) : (
+              initials(employee?.full_name ?? "?")
+            )}
+          </div>
+          <div className="flex flex-col gap-2">
+            <label>
+              <Button type="button" variant="outline" size="sm" disabled={compressing} asChild>
+                <span>
+                  {compressing ? t("compressingPhoto") : t("choosePhoto")}
+                </span>
+              </Button>
+              <input type="file" accept="image/*" className="hidden" onChange={handlePhotoSelect} disabled={compressing} />
+            </label>
+            {displayedPhoto ? (
+              <Button type="button" variant="ghost" size="sm" onClick={removePhoto}>
+                <X className="size-3.5" />
+                {t("removePhoto")}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      </Field>
 
       <FieldSet>
         <FieldGroup className="sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
