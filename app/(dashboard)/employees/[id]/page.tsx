@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AuditHistoryList } from "@/components/audit-history-list";
 import { DeactivateEmployeeForm } from "@/components/employees/deactivate-employee-form";
+import { SalaryHistoryTable, type SalaryHistoryRun } from "@/components/payroll/salary-history-table";
 
 const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive"> = {
   active: "default",
@@ -34,6 +35,7 @@ export default async function EmployeeDetailPage({
 }) {
   const user = await requireUser();
   const t = await getTranslations("Employees");
+  const tPayroll = await getTranslations("Payroll");
   const { id } = await params;
   const supabase = await createClient();
 
@@ -47,6 +49,76 @@ export default async function EmployeeDetailPage({
   const canDeactivate = hasPermission(user.role, "employees.delete");
   const canSeeSalary = hasPermission(user.role, "payroll.read");
   const canSeeAudit = hasPermission(user.role, "audit.read");
+
+  let salaryRuns: SalaryHistoryRun[] = [];
+  let salaryAdjustments: { salaryRunId: string; kind: "bonus" | "deduction"; label: string; amount: number }[] = [];
+  let salaryLoanRepayments: { salaryRunId: string; label: string; before: number; repaid: number; after: number }[] =
+    [];
+  let orgSettings: { org_name: string; org_phone: string | null; org_address: string | null } | null = null;
+
+  if (canSeeSalary) {
+    const [{ data: runs }, { data: org }] = await Promise.all([
+      supabase
+        .from("salary_runs")
+        .select("*")
+        .eq("employee_id", id)
+        .order("period_month", { ascending: false }),
+      supabase.from("org_settings").select("org_name, org_phone, org_address").eq("id", 1).single(),
+    ]);
+
+    orgSettings = org;
+    salaryRuns = (runs ?? []).map((r) => ({
+      id: r.id,
+      periodMonth: r.period_month,
+      salaryTypeSnapshot: r.salary_type_snapshot,
+      baseSalarySnapshot: r.base_salary_snapshot,
+      standardDaysSnapshot: r.standard_days_snapshot,
+      daysPresent: r.days_present,
+      daysPaidLeave: r.days_paid_leave,
+      daysUnpaid: r.days_unpaid,
+      overtimeHours: r.overtime_hours,
+      earnedBase: r.earned_base,
+      overtimeAmount: r.overtime_amount,
+      bonusTotal: r.bonus_total,
+      deductionTotal: r.deduction_total,
+      loanRepayment: r.loan_repayment,
+      netPay: r.net_pay,
+      status: r.status,
+      paidAt: r.paid_at,
+      paymentMethod: r.payment_method,
+    }));
+
+    const runIds = salaryRuns.map((r) => r.id);
+    if (runIds.length > 0) {
+      const [{ data: adjustments }, { data: repayments }] = await Promise.all([
+        supabase.from("salary_adjustments").select("*").in("salary_run_id", runIds),
+        supabase
+          .from("loan_repayments")
+          .select("salary_run_id, amount, remaining_after, loans(kind, reason)")
+          .in("salary_run_id", runIds),
+      ]);
+
+      salaryAdjustments = (adjustments ?? []).map((a) => ({
+        salaryRunId: a.salary_run_id,
+        kind: a.kind as "bonus" | "deduction",
+        label: a.label,
+        amount: a.amount,
+      }));
+
+      // remaining_after is the post-repayment loan balance (set by a DB
+      // trigger); the pre-repayment balance is simply that plus what this
+      // repayment took off, so no extra query is needed to show before/after.
+      // salary_run_id is nullable in the schema generally, but every row
+      // here came back from a `.in("salary_run_id", runIds)` filter.
+      salaryLoanRepayments = (repayments ?? []).map((r) => ({
+        salaryRunId: r.salary_run_id as string,
+        label: r.loans?.reason || tPayroll(`salaryHistory.loanKind.${r.loans?.kind ?? "loan"}`),
+        before: r.remaining_after + r.amount,
+        repaid: r.amount,
+        after: r.remaining_after,
+      }));
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -77,7 +149,7 @@ export default async function EmployeeDetailPage({
         <TabsList>
           <TabsTrigger value="profile">{t("tabs.profile")}</TabsTrigger>
           <TabsTrigger value="attendance">{t("tabs.attendance")}</TabsTrigger>
-          <TabsTrigger value="salary">{t("tabs.salary")}</TabsTrigger>
+          {canSeeSalary ? <TabsTrigger value="salary">{t("tabs.salary")}</TabsTrigger> : null}
           <TabsTrigger value="loans">{t("tabs.loans")}</TabsTrigger>
           {canSeeAudit ? <TabsTrigger value="history">{t("tabs.history")}</TabsTrigger> : null}
         </TabsList>
@@ -146,9 +218,27 @@ export default async function EmployeeDetailPage({
         <TabsContent value="attendance">
           <EmptyModuleNotice text={t("attendanceNotice")} />
         </TabsContent>
-        <TabsContent value="salary">
-          <EmptyModuleNotice text={t("salaryNotice")} />
-        </TabsContent>
+        {canSeeSalary ? (
+          <TabsContent value="salary">
+            <SalaryHistoryTable
+              runs={salaryRuns}
+              adjustments={salaryAdjustments}
+              loanRepayments={salaryLoanRepayments}
+              employee={{
+                fullName: employee.full_name,
+                empCode: employee.emp_code,
+                designation: employee.designation,
+                department: employee.department,
+              }}
+              org={{
+                name: orgSettings?.org_name ?? "RK Engineering",
+                phone: orgSettings?.org_phone ?? null,
+                address: orgSettings?.org_address ?? null,
+              }}
+              generatedByName={user.fullName}
+            />
+          </TabsContent>
+        ) : null}
         <TabsContent value="loans">
           <EmptyModuleNotice text={t("loansNotice")} />
         </TabsContent>

@@ -27,20 +27,47 @@ export default async function PayrollPage({
 
   const supabase = await createClient();
 
-  const [{ data: employees }, { data: runs }] = await Promise.all([
+  const [{ data: employees }, { data: runs }, { data: orgSettings }] = await Promise.all([
     supabase
       .from("employees")
-      .select("id, emp_code, full_name, salary_type")
+      .select("id, emp_code, full_name, salary_type, designation, department")
       .eq("employment_status", "active")
       .order("full_name"),
     supabase.from("salary_runs").select("*").eq("period_month", periodMonth),
+    supabase.from("org_settings").select("org_name, org_phone, org_address").eq("id", 1).single(),
   ]);
 
   const runIds = (runs ?? []).map((r) => r.id);
-  const { data: adjustments } =
+  const [{ data: adjustments }, { data: loanRepaymentRows }] =
     runIds.length > 0
-      ? await supabase.from("salary_adjustments").select("*").in("salary_run_id", runIds)
-      : { data: [] };
+      ? await Promise.all([
+          supabase.from("salary_adjustments").select("*").in("salary_run_id", runIds),
+          supabase
+            .from("loan_repayments")
+            .select("salary_run_id, amount, remaining_after, loans(kind, reason)")
+            .in("salary_run_id", runIds),
+        ])
+      : [{ data: [] }, { data: [] }];
+
+  // remaining_after is the post-repayment loan balance (set by a DB
+  // trigger); the pre-repayment balance is that plus this repayment's
+  // amount, so no extra query is needed to show before/after on the payslip.
+  // salary_run_id is nullable in the schema generally, but every row here
+  // came back from a `.in("salary_run_id", runIds)` filter.
+  const loanRepayments = (loanRepaymentRows ?? []).map((r) => ({
+    salaryRunId: r.salary_run_id as string,
+    label: r.loans?.reason || t(`salaryHistory.loanKind.${r.loans?.kind ?? "loan"}`),
+    before: r.remaining_after + r.amount,
+    repaid: r.amount,
+    after: r.remaining_after,
+  }));
+
+  // kind is a checked text column ('bonus' | 'deduction'), narrower than the
+  // generated `string` type — safe to assert.
+  const typedAdjustments = (adjustments ?? []).map((a) => ({
+    ...a,
+    kind: a.kind as "bonus" | "deduction",
+  }));
 
   const canFinalize = hasPermission(user.role, "payroll.finalize");
 
@@ -63,9 +90,16 @@ export default async function PayrollPage({
         periodMonth={periodMonth}
         employees={employees ?? []}
         runs={runs ?? []}
-        adjustments={adjustments ?? []}
+        adjustments={typedAdjustments}
+        loanRepayments={loanRepayments}
         canWrite={hasPermission(user.role, "payroll.write")}
         canFinalize={canFinalize}
+        org={{
+          name: orgSettings?.org_name ?? "RK Engineering",
+          phone: orgSettings?.org_phone ?? null,
+          address: orgSettings?.org_address ?? null,
+        }}
+        generatedByName={user.fullName}
       />
     </div>
   );

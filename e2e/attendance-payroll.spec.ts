@@ -2,13 +2,9 @@ import { test, expect } from "@playwright/test";
 import { getServiceClient, uniqueSuffix } from "./helpers";
 
 // Spec §7.3 critical path: "mark attendance -> generate payroll -> finalize
-// -> payslip". The app has no per-employee payslip document anywhere yet
-// (grep for "payslip" turns up only a rounding-comment reference, and
-// employees/[id]'s Salary tab still shows the static placeholder "Salary run
-// history and payslips will show here once the Payroll module is built" —
-// app/(dashboard)/employees/[id]/page.tsx:149-151 — even though payroll
-// itself is fully built). So this test verifies the path as far as the UI
-// actually goes: attendance -> draft -> finalized.
+// -> payslip". Covers the full path: attendance -> draft -> finalized ->
+// payslip PDF download, from both the Payroll page and the employee's own
+// Salary history tab.
 //
 // The employee fixture is seeded directly (service role), not through the
 // employees/new UI — creating an employee isn't itself part of this
@@ -89,4 +85,22 @@ test("mark attendance, generate a draft, and finalize the month", async ({ page 
   await confirmDialog.getByRole("button", { name: "Finalize", exact: true }).click();
 
   await expect(payrollRow).toContainText("Finalized", { timeout: 15_000 });
+
+  // 4. Download the payslip PDF from the Payroll page.
+  const payrollDownload = page.waitForEvent("download");
+  await payrollRow.getByRole("button", { name: "Payslip" }).click();
+  const payslipFromPayroll = await payrollDownload;
+  expect(payslipFromPayroll.suggestedFilename()).toMatch(/^payslip-.*\.pdf$/);
+
+  // 5. The same run also shows up, with its own payslip button, on the
+  // employee's own Salary history tab.
+  await page.goto(`/employees/${employeeId}`);
+  await page.getByRole("tab", { name: "Salary history" }).click();
+  const salaryRow = page.getByRole("row").filter({ hasText: "Finalized" });
+  await expect(salaryRow).toBeVisible();
+
+  const employeeDownload = page.waitForEvent("download");
+  await salaryRow.getByRole("button", { name: "Payslip" }).click();
+  const payslipFromEmployee = await employeeDownload;
+  expect(payslipFromEmployee.suggestedFilename()).toMatch(/^payslip-.*\.pdf$/);
 });

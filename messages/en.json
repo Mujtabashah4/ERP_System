@@ -71,7 +71,6 @@
     "deactivating": "Deactivating…",
     "hidden": "Hidden",
     "attendanceNotice": "Attendance history for this employee will show here once the Attendance module is built.",
-    "salaryNotice": "Salary run history and payslips will show here once the Payroll module is built.",
     "loansNotice": "Loan and advance history will show here once the Loans module is built.",
     "saveError": "Couldn't save — check these fields:",
     "saving": "Saving…",
@@ -220,6 +219,55 @@
       "finalizeConfirmDescription": "This snapshots every draft, locks attendance for the month, and writes loan repayments. It can only be undone by voiding runs individually afterward.",
       "cancel": "Cancel",
       "confirmFinalize": "Finalize"
+    },
+    "payslip": {
+      "title": "Payslip",
+      "download": "Payslip",
+      "generating": "Generating…",
+      "empCode": "Employee code",
+      "designation": "Designation",
+      "attendanceSummary": "Attendance summary",
+      "standardDays": "Standard days",
+      "daysPresent": "Days present",
+      "daysPaidLeave": "Paid leave days",
+      "daysUnpaid": "Unpaid days",
+      "overtimeHours": "Overtime hours",
+      "earningsAndDeductions": "Earnings & deductions",
+      "earnedBase": "Base pay",
+      "overtimeAmount": "Overtime pay",
+      "gross": "Gross pay",
+      "loanRepayments": "Loan repayment",
+      "loanBefore": "Balance before",
+      "loanAfter": "Balance after",
+      "netPay": "Net pay",
+      "status": "Status",
+      "paidOn": "Paid on"
+    },
+    "salaryHistory": {
+      "empty": "No salary runs yet for this employee.",
+      "month": "Month",
+      "days": "Days",
+      "gross": "Gross",
+      "deductions": "Deductions",
+      "loan": "Loan cut",
+      "net": "Net",
+      "status": "Status",
+      "paidDate": "Paid date",
+      "payslip": "Payslip",
+      "expandMath": "Show the math",
+      "loanKind": {
+        "advance": "Advance",
+        "loan": "Loan"
+      },
+      "math": {
+        "dailyRate": "Daily rate",
+        "paidDays": "Paid days",
+        "earnedBase": "Base pay",
+        "overtime": "Overtime",
+        "gross": "Gross pay",
+        "loanRepayment": "Loan repayment",
+        "netPay": "Net pay"
+      }
     }
   },
   "Loans": {

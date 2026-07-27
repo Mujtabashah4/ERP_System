@@ -10,6 +10,7 @@ import {
   addAdjustment,
   type PayrollActionState,
 } from "@/lib/actions/payroll";
+import { PayslipButton, type PayslipData } from "@/components/payroll/payslip-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,12 +33,24 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Field, FieldLabel } from "@/components/ui/field";
 
-type Employee = { id: string; emp_code: string; full_name: string; salary_type: string };
+type Employee = {
+  id: string;
+  emp_code: string;
+  full_name: string;
+  salary_type: string;
+  designation: string;
+  department: string | null;
+};
 type SalaryRun = {
   id: string;
   employee_id: string;
+  period_month: string;
+  salary_type_snapshot: string;
+  base_salary_snapshot: number;
+  standard_days_snapshot: number;
   days_present: number;
   days_paid_leave: number;
+  days_unpaid: number;
   overtime_hours: number;
   earned_base: number;
   overtime_amount: number;
@@ -46,8 +59,11 @@ type SalaryRun = {
   loan_repayment: number;
   net_pay: number;
   status: string;
+  paid_at: string | null;
+  payment_method: string | null;
 };
-type Adjustment = { id: string; salary_run_id: string; kind: string; label: string; amount: number };
+type Adjustment = { id: string; salary_run_id: string; kind: "bonus" | "deduction"; label: string; amount: number };
+type LoanRepaymentInfo = { salaryRunId: string; label: string; before: number; repaid: number; after: number };
 
 const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive"> = {
   draft: "secondary",
@@ -61,15 +77,21 @@ export function PayrollRunTable({
   employees,
   runs,
   adjustments,
+  loanRepayments,
   canWrite,
   canFinalize,
+  org,
+  generatedByName,
 }: {
   periodMonth: string;
   employees: Employee[];
   runs: SalaryRun[];
   adjustments: Adjustment[];
+  loanRepayments: LoanRepaymentInfo[];
   canWrite: boolean;
   canFinalize: boolean;
+  org: { name: string; phone: string | null; address: string | null };
+  generatedByName: string;
 }) {
   const t = useTranslations("Payroll");
   const runByEmployee = new Map(runs.map((r) => [r.employee_id, r]));
@@ -162,12 +184,28 @@ export function PayrollRunTable({
                   )}
                 </TableCell>
                 <TableCell className="text-right">
-                  {run && run.status === "finalized" && canWrite ? (
-                    <MarkPaidDialog salaryRunId={run.id} />
-                  ) : null}
-                  {run && (run.status === "finalized" || run.status === "paid") && canFinalize ? (
-                    <VoidRunDialog salaryRunId={run.id} />
-                  ) : null}
+                  <div className="flex items-center justify-end gap-2">
+                    {run && (run.status === "finalized" || run.status === "paid") ? (
+                      <PayslipButton
+                        fileNameSuffix={`${emp.emp_code}-${run.period_month}`}
+                        data={buildPayslipData({
+                          employee: emp,
+                          run,
+                          adjustments: runAdjustments,
+                          loanRepayments: loanRepayments.filter((l) => l.salaryRunId === run.id),
+                          org,
+                          generatedByName,
+                          t,
+                        })}
+                      />
+                    ) : null}
+                    {run && run.status === "finalized" && canWrite ? (
+                      <MarkPaidDialog salaryRunId={run.id} />
+                    ) : null}
+                    {run && (run.status === "finalized" || run.status === "paid") && canFinalize ? (
+                      <VoidRunDialog salaryRunId={run.id} />
+                    ) : null}
+                  </div>
                 </TableCell>
               </TableRow>
             );
@@ -346,4 +384,52 @@ function VoidRunDialog({ salaryRunId }: { salaryRunId: string }) {
       </DialogContent>
     </Dialog>
   );
+}
+
+function buildPayslipData({
+  employee,
+  run,
+  adjustments,
+  loanRepayments,
+  org,
+  generatedByName,
+  t,
+}: {
+  employee: Employee;
+  run: SalaryRun;
+  adjustments: Adjustment[];
+  loanRepayments: LoanRepaymentInfo[];
+  org: { name: string; phone: string | null; address: string | null };
+  generatedByName: string;
+  t: ReturnType<typeof useTranslations<"Payroll">>;
+}): PayslipData {
+  return {
+    org,
+    employee: {
+      fullName: employee.full_name,
+      empCode: employee.emp_code,
+      designation: employee.designation,
+      department: employee.department,
+    },
+    run: {
+      periodLabel: run.period_month,
+      standardDaysSnapshot: run.standard_days_snapshot,
+      daysPresent: run.days_present,
+      daysPaidLeave: run.days_paid_leave,
+      daysUnpaid: run.days_unpaid,
+      overtimeHours: run.overtime_hours,
+      earnedBase: run.earned_base,
+      overtimeAmount: run.overtime_amount,
+      bonusTotal: run.bonus_total,
+      deductionTotal: run.deduction_total,
+      loanRepayment: run.loan_repayment,
+      netPay: run.net_pay,
+      statusLabel: t(`status.${run.status}`),
+      paidAt: run.paid_at,
+      paymentMethodLabel: run.payment_method ? t(`paymentMethod.${run.payment_method}`) : null,
+    },
+    adjustments: adjustments.map((a) => ({ kind: a.kind, label: a.label, amount: a.amount })),
+    loanRepayments: loanRepayments.map((l) => ({ label: l.label, before: l.before, repaid: l.repaid, after: l.after })),
+    generatedByName,
+  };
 }
