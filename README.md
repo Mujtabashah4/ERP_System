@@ -3,7 +3,9 @@
 Business management system for RK Engineering (rkengineering.pk) — see
 [`RK_ERP_MASTER_SPEC.md`](./RK_ERP_MASTER_SPEC.md) for the full spec,
 [`PRODUCT.md`](./PRODUCT.md) and [`DESIGN.md`](./DESIGN.md) for product
-strategy and the visual design system.
+strategy and the visual design system, and
+[`docs/staff-quick-start.html`](./docs/staff-quick-start.html) for the
+1-page bilingual (English/Urdu) handout for staff (spec §7.5 line 787).
 
 **Status:** Phase 0 (Foundation) complete — auth, RBAC, audit log, and the
 role-aware dashboard shell are live. Phase 1 (Employees, Attendance,

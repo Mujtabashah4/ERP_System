@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>RK Engineering ERP — Staff Quick Start</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --paper: #f7faf8;
+    --ink: #16231c;
+    --ink-soft: #46564d;
+    --primary: #1a5c3a;
+    --primary-soft: #e4efe8;
+    --line: #cfe0d6;
+    --card: #ffffff;
+  }
+  :root[data-theme="dark"] {
+    --paper: #0f1912;
+    --ink: #eaf3ee;
+    --ink-soft: #a9beb2;
+    --primary: #55a67d;
+    --primary-soft: #16281f;
+    --line: #24382d;
+    --card: #142019;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0f1912;
+      --ink: #eaf3ee;
+      --ink-soft: #a9beb2;
+      --primary: #55a67d;
+      --primary-soft: #16281f;
+      --line: #24382d;
+      --card: #142019;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 48px;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 900px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 40px 44px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  /* ---- header ---- */
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 22px;
+    border-bottom: 3px solid var(--primary);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--primary-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+  }
+  .brand-name span { display: block; font-weight: 500; font-size: 11px; color: var(--ink-soft); }
+  .titles { text-align: right; }
+  .titles h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .titles .ur {
+    margin: 2px 0 0;
+    font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+    font-size: 19px;
+    direction: rtl;
+    color: var(--ink-soft);
+  }
+
+  /* ---- getting started strip ---- */
+  .start {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    background: var(--primary-soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 20px;
+  }
+  .start .col:first-child { border-right: 1px solid var(--line); padding-right: 18px; }
+  .eyebrow {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin: 0 0 6px;
+  }
+  .eyebrow.ur {
+    font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+    direction: rtl;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 14px;
+    margin: 0 0 4px;
+  }
+  .start h2 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+  .start .ur-heading {
+    margin: 0 0 8px;
+    font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+    direction: rtl;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .steps { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.55; }
+  .steps li { margin-bottom: 2px; }
+  .steps.ur {
+    padding-left: 0;
+    padding-right: 20px;
+    direction: rtl;
+    font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+    font-size: 16px;
+    line-height: 1.9;
+  }
+  .steps b, .steps.ur b { color: var(--primary); font-weight: 700; }
+
+  /* ---- everyday tasks grid ---- */
+  .section-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .tasks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .task {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .task-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .task-head h3 { margin: 0; font-size: 14.5px; font-weight: 800; }
+  .task-head .ur-title {
+    margin: 0;
+    font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+    direction: rtl;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .task .steps { font-size: 12.5px; }
+  .task .steps.ur { font-size: 15px; }
+
+  /* ---- footer ---- */
+  .foot {
+    margin-top: 4px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .foot .ur {
+    font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+    direction: rtl;
+    font-size: 15px;
+  }
+
+  .print-bar {
+    max-width: 900px;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 auto 10px;
+  }
+  .print-btn {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary-soft);
+    background: var(--primary);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+  .print-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  @media print {
+    body { padding: 0; background: #fff; }
+    .print-bar { display: none; }
+    .page {
+      max-width: none;
+      width: 100%;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 6mm 10mm;
+    }
+    @page { size: A4; margin: 10mm; }
+  }
+
+  @media (max-width: 620px) {
+    .start, .tasks { grid-template-columns: 1fr; }
+    .start .col:first-child { border-right: none; padding-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="print-bar">
+    <button class="print-btn" onclick="window.print()" type="button">Print this page</button>
+  </div>
+
+  <main class="page">
+
+    <div class="masthead">
+      <div class="brand">
+        <div class="mark">RK</div>
+        <div class="brand-name">RK Engineering<span>rkengineering.pk</span></div>
+      </div>
+      <div class="titles">
+        <h1>Staff Quick Start</h1>
+        <p class="ur">عملے کے لیے فوری رہنما</p>
+      </div>
+    </div>
+
+    <div class="start">
+      <div class="col">
+        <p class="eyebrow">Getting started</p>
+        <h2>Log in</h2>
+        <ol class="steps">
+          <li>Open <b>erp.rkengineering.pk</b> on your phone or computer.</li>
+          <li>Enter the email and password your admin gave you.</li>
+          <li>Tap <b>Sign in</b>.</li>
+        </ol>
+      </div>
+      <div class="col">
+        <p class="eyebrow ur">شروع کریں</p>
+        <h2 class="ur-heading">لاگ ان کریں</h2>
+        <ol class="steps ur">
+          <li>اپنے فون یا کمپیوٹر پر <b>erp.rkengineering.pk</b> کھولیں۔</li>
+          <li>وہ ای میل اور پاس ورڈ درج کریں جو آپ کے ایڈمن نے دیا ہے۔</li>
+          <li><b>سائن ان کریں</b> دبائیں۔</li>
+        </ol>
+      </div>
+    </div>
+
+    <p class="section-label">Everyday tasks</p>
+
+    <div class="tasks">
+
+      <div class="task">
+        <div class="task-head">
+          <h3>Mark attendance</h3>
+          <p class="ur-title">حاضری لگائیں</p>
+        </div>
+        <ol class="steps">
+          <li>Open <b>Attendance</b> in the side menu.</li>
+          <li>Tap Present, Absent, or Half day next to each name.</li>
+          <li>Tap <b>Save</b>.</li>
+        </ol>
+        <ol class="steps ur">
+          <li>مینو میں <b>حاضری</b> پر جائیں۔</li>
+          <li>ہر نام کے آگے حاضر، غیر حاضر، یا آدھا دن دبائیں۔</li>
+          <li><b>محفوظ کریں</b> دبائیں۔</li>
+        </ol>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <h3>Add a ledger entry</h3>
+          <p class="ur-title">کھاتے میں اندراج کریں</p>
+        </div>
+        <ol class="steps">
+          <li>Open <b>Ledger</b>, tap <b>Add Entry</b>.</li>
+          <li>Pick Expense or Income, the amount, and a category.</li>
+          <li>Tap <b>Save</b> — about 10 seconds.</li>
+        </ol>
+        <ol class="steps ur">
+          <li><b>کھاتہ</b> کھولیں، <b>اندراج شامل کریں</b> دبائیں۔</li>
+          <li>خرچہ یا آمدنی، رقم، اور کیٹگری منتخب کریں۔</li>
+          <li><b>محفوظ کریں</b> دبائیں — تقریباً 10 سیکنڈ۔</li>
+        </ol>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <h3>Scan a product</h3>
+          <p class="ur-title">پروڈکٹ اسکین کریں</p>
+        </div>
+        <ol class="steps">
+          <li>Open <b>Products</b>, tap <b>Scan</b>.</li>
+          <li>Point your camera at the sticker on the machine.</li>
+          <li>The product page opens on its own.</li>
+        </ol>
+        <ol class="steps ur">
+          <li><b>مصنوعات</b> کھولیں، <b>اسکین کریں</b> دبائیں۔</li>
+          <li>مشین کے اسٹیکر پر کیمرہ رکھیں۔</li>
+          <li>پروڈکٹ کا صفحہ خودبخود کھل جائے گا۔</li>
+        </ol>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <h3>Create a booking</h3>
+          <p class="ur-title">نئی بکنگ بنائیں</p>
+        </div>
+        <ol class="steps">
+          <li>Open <b>Bookings</b>, tap <b>New Booking</b>.</li>
+          <li>Pick the customer and products.</li>
+          <li>Tap <b>Save</b>.</li>
+        </ol>
+        <ol class="steps ur">
+          <li><b>بکنگز</b> کھولیں، <b>نئی بکنگ</b> دبائیں۔</li>
+          <li>گاہک اور مصنوعات منتخب کریں۔</li>
+          <li><b>محفوظ کریں</b> دبائیں۔</li>
+        </ol>
+      </div>
+
+    </div>
+
+    <div class="foot">
+      <span>Stuck? Ask your admin — nothing here can be broken by trying.</span>
+      <span class="ur">اٹک گئے؟ اپنے ایڈمن سے پوچھیں — کوشش کرنے سے کچھ خراب نہیں ہوگا۔</span>
+    </div>
+
+  </main>
+
+</body>
+</html>
