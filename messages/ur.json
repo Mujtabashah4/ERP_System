@@ -747,7 +747,8 @@
       "storageUsage": "{used} از {total} استعمال شدہ (Supabase مفت درجے کا بجٹ)",
       "storageAlert": " — حد کے قریب، Supabase Pro پر غور کریں۔",
       "backupsTitle": "بیک اپس",
-      "backupsNotice": "اس ماحول کے لیے ابھی تک خودکار ہفتہ وار بیک اپس ترتیب نہیں دیے گئے — جب اس پروجیکٹ کی پروڈکشن ڈیپلائے منٹ ہو جائے تو اسپیک (§12.4) میں دیا گیا GitHub Actions ورک فلو ترتیب دیں۔"
+      "backupsNotice": "اس ماحول میں ابھی تک کوئی بیک اپ نہیں چلا — ہفتہ وار GitHub Actions ورک فلو (§12.4) تیار ہے لیکن جب اس پروجیکٹ کی پروڈکشن ڈیپلائے منٹ ہو جائے تو اس کے سیکرٹس (SUPABASE_DB_URL، BACKUP_ENCRYPTION_KEY، وغیرہ) ترتیب دینا ہوں گے۔",
+      "lastBackup": "آخری بیک اپ: {timestamp} ({size})"
     },
     "export": {
       "exportPending": "ایکسپورٹ ہو رہا ہے…",

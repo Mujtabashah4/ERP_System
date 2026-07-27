@@ -747,7 +747,8 @@
       "storageUsage": "{used} of {total} used (Supabase free-tier budget)",
       "storageAlert": " — approaching the limit, consider Supabase Pro.",
       "backupsTitle": "Backups",
-      "backupsNotice": "Automated weekly backups aren't configured for this environment yet — set up the GitHub Actions workflow from the spec (§12.4) once this project has a production deployment."
+      "backupsNotice": "No backup has run in this environment yet — the weekly GitHub Actions workflow (§12.4) is ready but needs its secrets (SUPABASE_DB_URL, BACKUP_ENCRYPTION_KEY, etc.) configured once this project has a production deployment.",
+      "lastBackup": "Last backup: {timestamp} ({size})"
     },
     "export": {
       "exportPending": "Exporting…",

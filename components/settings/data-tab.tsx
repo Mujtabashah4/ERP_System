@@ -10,10 +10,33 @@ function formatMb(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+type BackupMetadata = { completed_at: string; filename: string; size_bytes: number };
+
+/**
+ * scripts/backup.mjs (run weekly by .github/workflows/backup.yml, spec
+ * §12.4) overwrites this file on every successful run — absence just means
+ * the workflow has never completed in this environment (e.g. local dev, or
+ * production before its secrets are configured), not an error.
+ */
+async function getLastBackup(
+  supabase: Awaited<ReturnType<typeof createClient>>
+): Promise<BackupMetadata | null> {
+  const { data, error } = await supabase.storage.from("db-backups").download("latest.json");
+  if (error || !data) return null;
+  try {
+    return JSON.parse(await data.text()) as BackupMetadata;
+  } catch {
+    return null;
+  }
+}
+
 export async function DataTab() {
   const t = await getTranslations("Settings");
   const supabase = await createClient();
-  const { data: dbSizeBytes } = await supabase.rpc("get_db_size");
+  const [{ data: dbSizeBytes }, lastBackup] = await Promise.all([
+    supabase.rpc("get_db_size"),
+    getLastBackup(supabase),
+  ]);
   const used = dbSizeBytes ?? 0;
   const pct = Math.min(100, (used / BUDGET_BYTES) * 100);
   const overAlert = used >= ALERT_BYTES;
@@ -55,9 +78,20 @@ export async function DataTab() {
           <CardTitle>{t("data.backupsTitle")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">
-            {t("data.backupsNotice")}
-          </p>
+          {lastBackup ? (
+            <p className="text-sm text-muted-foreground">
+              {t("data.lastBackup", {
+                timestamp: new Date(lastBackup.completed_at).toLocaleString("en-PK", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                  timeZone: "Asia/Karachi",
+                }),
+                size: formatMb(lastBackup.size_bytes),
+              })}
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("data.backupsNotice")}</p>
+          )}
         </CardContent>
       </Card>
     </div>

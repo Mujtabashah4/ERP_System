@@ -1,0 +1,44 @@
+name: Database backup
+
+on:
+  schedule:
+    # Weekly, Sunday 04:00 UTC (spec §12.4) — after the audit-retention job
+    # on the 1st (03:00 UTC) so a month-boundary run never races it.
+    - cron: "0 4 * * 0"
+  workflow_dispatch: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run backup
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          BACKUP_OUTPUT_DIR: /tmp/rk-erp-backup-artifact
+        run: node scripts/backup.mjs
+
+      # Spec §12.4: "pg_dump -> encrypted artifact + copy to a private
+      # Storage bucket" — the script above handles the Storage copy;
+      # this handles the artifact half, so a backup survives even if the
+      # Storage upload step ever silently regresses. GitHub retains
+      # workflow artifacts for 90 days by default, comfortably covering the
+      # 8-week weekly-retention window the script itself enforces in Storage.
+      - name: Upload encrypted backup as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: /tmp/rk-erp-backup-artifact/*.tar.gz.enc
+          retention-days: 90
+          if-no-files-found: warn
