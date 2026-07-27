@@ -63,3 +63,59 @@ jobs:
       # any migration errors.
       - name: Apply migrations against a shadow DB
         run: supabase start
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    # Spec §7.3: "E2E on main" — these hit a real local Supabase stack and
+    # drive a real browser, too slow/heavy to run on every PR. Only run
+    # after a merge to main, not on pull_request.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      # Applies every migration (roles/permissions, RLS, ledger categories,
+      # org_settings, ...) against a fresh local stack — same mechanism the
+      # `migrations` job above uses to validate the SQL itself.
+      - name: Start local Supabase
+        run: supabase start
+
+      - name: Export local Supabase connection details
+        run: supabase status -o env >> "$GITHUB_ENV"
+
+      - name: Seed the demo super admin
+        run: node scripts/seed-admin.mjs
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ env.API_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ env.SERVICE_ROLE_KEY }}
+
+      - name: Install Playwright's Chromium browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E suite
+        run: npm run test:e2e
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ env.API_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ env.ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ env.SERVICE_ROLE_KEY }}
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+          CRON_SECRET: ci-placeholder-secret
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
