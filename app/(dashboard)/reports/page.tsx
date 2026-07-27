@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Receipt, Users, CalendarCheck, ClipboardList, HandCoins, TrendingUp } from "lucide-react";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const REPORTS = [
@@ -14,7 +14,7 @@ const REPORTS = [
 ];
 
 export default async function ReportsPage() {
-  await requirePermission("reports.read");
+  await requirePagePermission("reports.read");
   const t = await getTranslations("Reports");
 
   return (

@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UsersTab } from "@/components/settings/users-tab";
@@ -8,7 +8,7 @@ import { CategoriesTab } from "@/components/settings/categories-tab";
 import { DataTab } from "@/components/settings/data-tab";
 
 export default async function SettingsPage() {
-  const user = await requirePermission("settings.manage");
+  const user = await requirePagePermission("settings.manage");
   const t = await getTranslations("Settings");
   const supabase = await createClient();
   const { data: orgSettings } = await supabase.from("org_settings").select("*").eq("id", 1).single();

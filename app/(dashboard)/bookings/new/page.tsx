@@ -1,11 +1,11 @@
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { BookingForm } from "@/components/bookings/booking-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function NewBookingPage() {
-  await requirePermission("bookings.write");
+  await requirePagePermission("bookings.write");
   const t = await getTranslations("Bookings");
   const supabase = await createClient();
 

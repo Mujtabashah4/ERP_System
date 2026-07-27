@@ -1,12 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createProduct, suggestProductSku } from "@/lib/actions/products";
 import { ProductForm } from "@/components/products/product-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function NewProductPage() {
-  await requirePermission("products.write");
+  await requirePagePermission("products.write");
   const t = await getTranslations("Products");
   const supabase = await createClient();
   const [{ data: categoryRows }, suggestedSku] = await Promise.all([

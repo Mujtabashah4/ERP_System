@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { updateEmployee } from "@/lib/actions/employees";
 import { EmployeeForm } from "@/components/employees/employee-form";
@@ -11,7 +11,7 @@ export default async function EditEmployeePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requirePermission("employees.write");
+  await requirePagePermission("employees.write");
   const t = await getTranslations("Employees");
   const { id } = await params;
 

@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatPkr } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +19,7 @@ export default async function LoansReportPage({
 }: {
   searchParams: Promise<{ employee_id?: string }>;
 }) {
-  const user = await requirePermission("reports.read");
+  const user = await requirePagePermission("reports.read");
   const t = await getTranslations("Reports");
   const { employee_id } = await searchParams;
 

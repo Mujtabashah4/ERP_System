@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { PayrollRunTable } from "@/components/payroll/payroll-run-table";
@@ -20,7 +20,7 @@ export default async function PayrollPage({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
-  const user = await requirePermission("payroll.read");
+  const user = await requirePagePermission("payroll.read");
   const t = await getTranslations("Payroll");
   const { month } = await searchParams;
   const periodMonth = month && /^\d{4}-\d{2}-01$/.test(month) ? month : currentPeriodMonth();

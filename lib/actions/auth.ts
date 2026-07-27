@@ -28,7 +28,13 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
     return { errorKey: "errorCredentials" };
   }
 
-  redirect("/dashboard");
+  const next = formData.get("next");
+  // Only ever redirect to a same-app path — a leading "/" but not "//" (a
+  // protocol-relative URL, the classic open-redirect trick) rules out
+  // anywhere off-site even though `next` only ever comes from proxy.ts's own
+  // redirect in practice.
+  const isSafeInternalPath = typeof next === "string" && next.startsWith("/") && !next.startsWith("//");
+  redirect(isSafeInternalPath ? next : "/dashboard");
 }
 
 export async function logout() {

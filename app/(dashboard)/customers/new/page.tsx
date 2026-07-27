@@ -1,11 +1,11 @@
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createCustomer } from "@/lib/actions/customers";
 import { CustomerForm } from "@/components/customers/customer-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function NewCustomerPage() {
-  await requirePermission("customers.write");
+  await requirePagePermission("customers.write");
   const t = await getTranslations("Customers");
 
   return (

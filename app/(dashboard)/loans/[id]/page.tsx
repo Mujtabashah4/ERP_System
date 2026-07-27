@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatPkr } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
@@ -34,7 +34,7 @@ export default async function LoanDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requirePermission("loans.read");
+  await requirePagePermission("loans.read");
   const { id } = await params;
   const t = await getTranslations("Loans");
   const supabase = await createClient();

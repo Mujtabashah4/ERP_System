@@ -66,3 +66,19 @@ export async function requirePermission(permission: AppPermission): Promise<Sess
   }
   return user;
 }
+
+/**
+ * For Server Component pages: redirect (not throw) when the check fails,
+ * same idea as requireUser()'s not-logged-in redirect (spec §7.3 "RBAC
+ * redirects"). requirePermission() throwing here instead — its intended use
+ * is Server Actions/Route Handlers, which have no page to redirect from —
+ * left every gated page one uncaught error away from Next's generic crash
+ * screen instead of a clean bounce back to /dashboard.
+ */
+export async function requirePagePermission(permission: AppPermission): Promise<SessionUser> {
+  const user = await requireUser();
+  if (!hasPermission(user.role, permission)) {
+    redirect("/dashboard");
+  }
+  return user;
+}

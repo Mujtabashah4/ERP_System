@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { login, type LoginState } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ const initialState: LoginState = {};
 export default function LoginPage() {
   const [state, formAction, pending] = useActionState(login, initialState);
   const t = useTranslations("Login");
+  const next = useSearchParams().get("next");
 
   return (
     <Card>
@@ -27,6 +29,7 @@ export default function LoginPage() {
       </CardHeader>
       <CardContent>
         <form action={formAction}>
+          {next ? <input type="hidden" name="next" value={next} /> : null}
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="email">{t("emailLabel")}</FieldLabel>

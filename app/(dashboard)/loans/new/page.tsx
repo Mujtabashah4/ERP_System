@@ -1,11 +1,11 @@
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { IssueLoanForm } from "@/components/loans/issue-loan-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function NewLoanPage() {
-  await requirePermission("loans.write");
+  await requirePagePermission("loans.write");
   const t = await getTranslations("Loans");
   const supabase = await createClient();
 

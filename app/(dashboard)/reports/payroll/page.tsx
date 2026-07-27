@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getPeriodRange, formatPeriodLabel, todayKarachi } from "@/lib/ledger-period";
 import { formatPkr } from "@/lib/format";
@@ -25,7 +25,7 @@ export default async function PayrollReportPage({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
-  const user = await requirePermission("reports.read");
+  const user = await requirePagePermission("reports.read");
   const t = await getTranslations("Reports");
   const { month } = await searchParams;
   const periodMonth = resolveMonth(month);

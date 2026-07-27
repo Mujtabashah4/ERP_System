@@ -1,11 +1,11 @@
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createEmployee, suggestEmployeeCode } from "@/lib/actions/employees";
 import { EmployeeForm } from "@/components/employees/employee-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function NewEmployeePage() {
-  await requirePermission("employees.write");
+  await requirePagePermission("employees.write");
   const t = await getTranslations("Employees");
   const suggestedCode = await suggestEmployeeCode();
 

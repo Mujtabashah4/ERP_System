@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { updateCustomer } from "@/lib/actions/customers";
 import { CustomerForm } from "@/components/customers/customer-form";
@@ -11,7 +11,7 @@ export default async function EditCustomerPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requirePermission("customers.write");
+  await requirePagePermission("customers.write");
   const t = await getTranslations("Customers");
   const { id } = await params;
 

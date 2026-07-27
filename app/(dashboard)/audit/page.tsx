@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AuditEntry, type AuditRow } from "@/components/audit-entry";
 import { AuditFilters } from "@/components/audit/audit-filters";
@@ -13,7 +13,7 @@ export default async function AuditPage({
 }: {
   searchParams: Promise<{ table?: string; user?: string; from?: string; to?: string; record?: string; page?: string }>;
 }) {
-  await requirePermission("audit.read");
+  await requirePagePermission("audit.read");
   const t = await getTranslations("Audit");
   const params = await searchParams;
   const page = Math.max(1, Number(params.page) || 1);

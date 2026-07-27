@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { todayKarachi } from "@/lib/ledger-period";
 import { formatPkr } from "@/lib/format";
@@ -18,7 +18,7 @@ function last12Months(): string[] {
 }
 
 export default async function YearSummaryReportPage() {
-  const user = await requirePermission("reports.read");
+  const user = await requirePagePermission("reports.read");
   const t = await getTranslations("Reports");
   const months = last12Months();
   const earliestMonth = months[0];

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Plus } from "lucide-react";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatPkr } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ const STATUS_KEY: Record<string, string> = {
 };
 
 export default async function LoansPage() {
-  await requirePermission("loans.read");
+  await requirePagePermission("loans.read");
   const t = await getTranslations("Loans");
   const supabase = await createClient();
 

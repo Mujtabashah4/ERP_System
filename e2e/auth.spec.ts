@@ -17,6 +17,20 @@ test.describe("login", () => {
     await expect(page).toHaveURL(/\/login\?next=%2Fpayroll/);
   });
 
+  test("logging in from a next-param redirect lands back on the originally-requested page", async ({ page }) => {
+    // lib/actions/auth.ts's login() previously always redirected to
+    // /dashboard, ignoring proxy.ts's own ?next= param — this is the
+    // round-trip that fix restores.
+    await page.goto("/payroll");
+    await expect(page).toHaveURL(/\/login\?next=%2Fpayroll/);
+
+    await page.getByLabel("Email").fill(ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+
+    await expect(page).toHaveURL(/\/payroll$/);
+  });
+
   test("wrong credentials show an inline error and stay on /login", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(ADMIN_EMAIL);
@@ -65,21 +79,19 @@ test.describe("RBAC", () => {
     await expect(page.getByRole("heading", { name: "Attendance" })).toBeVisible();
   });
 
-  test("moderator hitting /payroll directly is denied, not shown payroll data", async ({ page }) => {
-    // lib/auth.ts requirePermission() throws rather than redirecting for
-    // Server Components/Actions, and there's no error.tsx anywhere under
-    // app/(dashboard) to catch it, so this bubbles all the way up to
-    // app/global-error.tsx instead of the redirect §7.3 "RBAC redirects"
-    // implies. Functionally it does deny access (no payroll data ever
-    // reaches the page) — it's just a crash page, not a redirect. See the
-    // final report for the file:line and suggested fix.
+  test("moderator hitting /payroll directly is redirected, not shown payroll data", async ({ page }) => {
+    // lib/auth.ts's requirePagePermission() redirects to /dashboard on
+    // denial (unlike requirePermission(), meant for Server Actions/Route
+    // Handlers, which correctly throws since those have no page to redirect
+    // from). Payroll pages call the page-redirect variant, so this is a
+    // clean bounce, not a crash.
     await page.goto("/payroll");
-    await expect(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+    await expect(page).toHaveURL(/\/dashboard/);
     await expect(page.getByText(/payroll.read/i)).toHaveCount(0); // no leaked permission internals
   });
 
-  test("moderator hitting /settings directly is denied, not shown settings data", async ({ page }) => {
+  test("moderator hitting /settings directly is redirected, not shown settings data", async ({ page }) => {
     await page.goto("/settings");
-    await expect(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+    await expect(page).toHaveURL(/\/dashboard/);
   });
 });
