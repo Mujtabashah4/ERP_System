@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { Camera, X } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import {
@@ -17,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
+import { compressImage } from "@/lib/image-compress";
 import { createLedgerEntry, type LedgerActionState } from "@/lib/actions/ledger";
 
 type Category = {
@@ -60,6 +63,9 @@ export function LedgerEntryForm({
   const [showMore, setShowMore] = useState(false);
   const [pendingLargeAmount, setPendingLargeAmount] = useState<FormData | null>(null);
   const [formKey, setFormKey] = useState(0);
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
+  const [compressingReceipt, setCompressingReceipt] = useState(false);
 
   const visibleCategories = useMemo(
     () =>
@@ -79,8 +85,17 @@ export function LedgerEntryForm({
       setAmount("");
       setCategoryId(null);
       setFormKey((k) => k + 1);
+      if (receiptPreview) URL.revokeObjectURL(receiptPreview);
+      setReceiptFile(null);
+      setReceiptPreview(null);
     }
   }
+
+  useEffect(() => {
+    return () => {
+      if (receiptPreview) URL.revokeObjectURL(receiptPreview);
+    };
+  }, [receiptPreview]);
 
   // Side effects proper (toast, notifying the parent) stay in an effect —
   // this one never calls setState itself.
@@ -94,7 +109,33 @@ export function LedgerEntryForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
+  async function handleReceiptSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setCompressingReceipt(true);
+    try {
+      const blob = await compressImage(file, 1200, 0.82);
+      const compressed = new File([blob], "receipt.jpg", { type: "image/jpeg" });
+      if (receiptPreview) URL.revokeObjectURL(receiptPreview);
+      setReceiptFile(compressed);
+      setReceiptPreview(URL.createObjectURL(compressed));
+    } finally {
+      setCompressingReceipt(false);
+    }
+  }
+
+  function removeReceipt() {
+    if (receiptPreview) URL.revokeObjectURL(receiptPreview);
+    setReceiptFile(null);
+    setReceiptPreview(null);
+  }
+
   function handleFormAction(formData: FormData) {
+    formData.delete("receipt");
+    if (receiptFile) formData.append("receipt", receiptFile);
+
     const amountValue = Number(formData.get("amount"));
     if (amountValue >= amountTypoThreshold) {
       setPendingLargeAmount(formData);
@@ -243,6 +284,37 @@ export function LedgerEntryForm({
           <Field>
             <FieldLabel htmlFor="reference_no">{t("form.referenceLabel")}</FieldLabel>
             <Input id="reference_no" name="reference_no" placeholder={t("form.referencePlaceholder")} />
+          </Field>
+          <Field>
+            <FieldLabel>{t("form.receiptLabel")}</FieldLabel>
+            {receiptPreview ? (
+              <div className="flex items-center gap-3">
+                <div className="relative size-16 overflow-hidden rounded-md border border-border">
+                  <Image src={receiptPreview} alt="" fill className="object-cover" unoptimized />
+                </div>
+                <Button type="button" variant="ghost" size="sm" onClick={removeReceipt}>
+                  <X className="size-3.5" />
+                  {t("form.removeReceipt")}
+                </Button>
+              </div>
+            ) : (
+              <label>
+                <Button type="button" variant="outline" size="sm" disabled={compressingReceipt} asChild>
+                  <span>
+                    <Camera className="size-3.5" />
+                    {compressingReceipt ? t("form.compressingReceipt") : t("form.addReceipt")}
+                  </span>
+                </Button>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  onChange={handleReceiptSelect}
+                  disabled={compressingReceipt}
+                />
+              </label>
+            )}
           </Field>
         </div>
       ) : null}

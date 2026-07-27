@@ -85,6 +85,7 @@ export default async function LedgerPage({
         categories={categoriesWithRank}
         amountTypoThreshold={amountTypoThreshold}
         entries={[]}
+        receiptUrls={{}}
         canWrite={canWrite}
         canVoid={canVoid}
         analytics={{
@@ -102,7 +103,7 @@ export default async function LedgerPage({
   let entriesQuery = supabase
     .from("ledger_entries")
     .select(
-      "id, entry_date, kind, amount, payment_method, party, description, is_voided, void_reason, source, ledger_categories(name, color), profiles!entered_by(full_name), voided_by_profile:profiles!voided_by(full_name)"
+      "id, entry_date, kind, amount, payment_method, party, description, is_voided, void_reason, source, attachment_url, ledger_categories(name, color), profiles!entered_by(full_name), voided_by_profile:profiles!voided_by(full_name)"
     )
     .gte("entry_date", start)
     .lt("entry_date", end);
@@ -134,6 +135,21 @@ export default async function LedgerPage({
     .map((c) => ({ id: c.id, name: c.name }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
+  // attachment_url is a private Storage path (0019_ledger_receipts_storage.
+  // sql), not a public URL — batch-sign every entry's receipt in one call
+  // rather than one createSignedUrl() per row.
+  const receiptPaths = (entries ?? []).map((e) => e.attachment_url).filter((p): p is string => Boolean(p));
+  let receiptUrls: Record<string, string> = {};
+  if (receiptPaths.length > 0) {
+    const { data: signed } = await supabase.storage.from("ledger-receipts").createSignedUrls(receiptPaths, 3600);
+    const pathToUrl = new Map((signed ?? []).filter((s) => s.signedUrl).map((s) => [s.path, s.signedUrl]));
+    receiptUrls = Object.fromEntries(
+      (entries ?? [])
+        .filter((e) => e.attachment_url && pathToUrl.has(e.attachment_url))
+        .map((e) => [e.id, pathToUrl.get(e.attachment_url as string) as string])
+    );
+  }
+
   return (
     <LedgerPageClient
       tab={tab}
@@ -141,6 +157,7 @@ export default async function LedgerPage({
       categories={categoriesWithRank}
       amountTypoThreshold={amountTypoThreshold}
       entries={entries ?? []}
+      receiptUrls={receiptUrls}
       canWrite={canWrite}
       canVoid={canVoid}
       filterCategories={filterCategories}

@@ -32,6 +32,7 @@ export function LedgerPageClient({
   categories,
   amountTypoThreshold,
   entries,
+  receiptUrls,
   canWrite,
   canVoid,
   analytics,
@@ -43,6 +44,8 @@ export function LedgerPageClient({
   categories: Category[];
   amountTypoThreshold: number;
   entries: LedgerEntryRow[];
+  /** entry id -> signed URL; ledger_entries.attachment_url is a private Storage path. */
+  receiptUrls: Record<string, string>;
   canWrite: boolean;
   canVoid: boolean;
   analytics?: LedgerAnalyticsData;
@@ -161,7 +164,7 @@ export function LedgerPageClient({
             </Card>
           </div>
 
-          <LedgerEntriesList entries={entries} view={tab} canVoid={canVoid} />
+          <LedgerEntriesList entries={entries} view={tab} canVoid={canVoid} receiptUrls={receiptUrls} />
         </>
       )}
     </div>

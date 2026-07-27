@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
+import { Paperclip } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { formatPkr } from "@/lib/format";
@@ -36,6 +37,7 @@ export type LedgerEntryRow = {
   is_voided: boolean;
   void_reason: string | null;
   source: string;
+  attachment_url: string | null;
   ledger_categories: { name: string; color: string } | null;
   profiles: { full_name: string } | null;
   voided_by_profile: { full_name: string } | null;
@@ -45,10 +47,13 @@ export function LedgerEntriesList({
   entries,
   view,
   canVoid,
+  receiptUrls,
 }: {
   entries: LedgerEntryRow[];
   view: LedgerView;
   canVoid: boolean;
+  /** entry id -> signed URL; ledger_entries.attachment_url is a private Storage path. */
+  receiptUrls: Record<string, string>;
 }) {
   const t = useTranslations("Ledger");
   const rowsWithBalance = useMemo(() => {
@@ -117,6 +122,15 @@ export function LedgerEntriesList({
                 </div>
               ) : null}
             </div>
+
+            {entry.attachment_url && receiptUrls[entry.id] ? (
+              <Button variant="ghost" size="sm" asChild>
+                <a href={receiptUrls[entry.id]} target="_blank" rel="noopener noreferrer">
+                  <Paperclip className="size-3.5" />
+                  {t("entries.viewReceipt")}
+                </a>
+              </Button>
+            ) : null}
 
             {entry.is_voided ? (
               <Tooltip>

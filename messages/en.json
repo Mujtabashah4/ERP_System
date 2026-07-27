@@ -378,7 +378,8 @@
       "voiding": "Voiding…",
       "voidDialogTitle": "Void this entry",
       "voidDialogDescription": "Stays visible with a strikethrough and your reason attached — nothing is deleted.",
-      "reasonLabel": "Reason"
+      "reasonLabel": "Reason",
+      "viewReceipt": "Receipt"
     },
     "form": {
       "expense": "Expense",
@@ -388,12 +389,16 @@
       "paymentMethodLabel": "Payment method",
       "dateLabel": "Date",
       "hideDetails": "Hide details",
-      "showMoreDetails": "Add party / description / reference",
+      "showMoreDetails": "Add party / description / reference / photo",
       "partyLabel": "Party",
       "partyPlaceholder": "Vendor or customer name",
       "descriptionLabel": "Description",
       "referenceLabel": "Reference no.",
       "referencePlaceholder": "Bill/receipt number",
+      "receiptLabel": "Receipt photo",
+      "addReceipt": "Add photo",
+      "removeReceipt": "Remove",
+      "compressingReceipt": "Compressing…",
       "confirmLargeAmountTitle": "Confirm large amount",
       "confirmLargeAmountDescription": "{amount} is unusually large — double-check it isn't a typo (e.g. an extra zero) before saving.",
       "fixAmount": "Fix amount",

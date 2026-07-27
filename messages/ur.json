@@ -378,7 +378,8 @@
       "voiding": "منسوخ ہو رہا ہے…",
       "voidDialogTitle": "یہ اندراج منسوخ کریں",
       "voidDialogDescription": "کٹی ہوئی تحریر کے ساتھ نظر آتا رہے گا اور آپ کی وجہ منسلک رہے گی — کچھ بھی حذف نہیں ہوتا۔",
-      "reasonLabel": "وجہ"
+      "reasonLabel": "وجہ",
+      "viewReceipt": "رسید"
     },
     "form": {
       "expense": "خرچہ",
@@ -388,12 +389,16 @@
       "paymentMethodLabel": "ادائیگی کا طریقہ",
       "dateLabel": "تاریخ",
       "hideDetails": "تفصیلات چھپائیں",
-      "showMoreDetails": "پارٹی / تفصیل / حوالہ شامل کریں",
+      "showMoreDetails": "پارٹی / تفصیل / حوالہ / تصویر شامل کریں",
       "partyLabel": "پارٹی",
       "partyPlaceholder": "وینڈر یا گاہک کا نام",
       "descriptionLabel": "تفصیل",
       "referenceLabel": "حوالہ نمبر",
       "referencePlaceholder": "بل/رسید نمبر",
+      "receiptLabel": "رسید کی تصویر",
+      "addReceipt": "تصویر شامل کریں",
+      "removeReceipt": "ہٹائیں",
+      "compressingReceipt": "کمپریس کیا جا رہا ہے…",
       "confirmLargeAmountTitle": "بڑی رقم کی تصدیق کریں",
       "confirmLargeAmountDescription": "{amount} غیر معمولی طور پر زیادہ ہے — محفوظ کرنے سے پہلے دوبارہ چیک کر لیں کہ یہ ٹائپو (مثلاً ایک اضافی صفر) تو نہیں ہے۔",
       "fixAmount": "رقم درست کریں",
