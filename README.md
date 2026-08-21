@@ -61,6 +61,20 @@ visibility, etc.); if it ever drifts from the migration, RLS still wins.
 
 `.github/workflows/ci.yml` runs typecheck/lint/test/build plus a dependency
 audit on every PR, and a separate job applies every migration against a
-fresh shadow DB (`supabase start`) so a broken migration fails the PR, not a
-teammate's laptop. `.github/workflows/keep-alive.yml` needs `APP_URL` and
-`CRON_SECRET` repo secrets once deployed (spec §12.3) — inert until then.
+fresh shadow DB (`supabase start`) then runs the RLS integration suite
+(`npm run test:integration`) against it, so a broken migration or a
+regressed policy fails the PR, not a teammate's laptop.
+
+`npm run test` covers the mocked unit suite only. `tests/rls-matrix.test.ts`
+needs a live stack and is excluded from it (see `vitest.config.ts`); run it
+with `npm run test:integration` after `npx supabase start`.
+
+### Scheduled jobs (not currently automated)
+
+The keep-alive, weekly backup, and monthly audit-retention schedules
+(spec §12.3, §12.4, §4.9) previously ran as GitHub Actions cron workflows.
+They were removed because this repo has none of the required secrets
+(`APP_URL`, `CRON_SECRET`, `SUPABASE_DB_URL`, `BACKUP_ENCRYPTION_KEY`), so
+every scheduled run failed. The underlying endpoints and scripts still
+exist and work; re-add the workflows (or point an external scheduler at
+them) once the app is deployed and the secrets are set.

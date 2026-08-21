@@ -10,8 +10,11 @@ const RETENTION_MONTHS = 18;
  * a JSON file in the private audit-archives Storage bucket, then deletes
  * those rows — protects the 500 MB free-tier DB budget (§12.2) from
  * unbounded audit-log growth. Auth'd via the same shared-secret pattern as
- * app/api/keep-alive: this route has no human caller, only GitHub Actions
- * (.github/workflows/audit-retention.yml).
+ * app/api/keep-alive: this route has no human caller, only a scheduler.
+ *
+ * NOTE: the GitHub Actions cron that drove this was removed (it failed on
+ * every run — no CRON_SECRET/APP_URL secrets in the repo). Needs an
+ * external scheduler, or the workflow re-added, once deployed. See README.
  */
 export async function GET(request: NextRequest) {
   const secret = request.headers.get("x-cron-secret") ?? request.nextUrl.searchParams.get("secret");

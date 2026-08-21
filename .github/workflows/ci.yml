@@ -46,10 +46,17 @@ jobs:
           CRON_SECRET: ci-placeholder-secret
 
   migrations:
-    name: migration check
+    name: migrations + RLS integration
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
 
       - uses: supabase/setup-cli@v1
         with:
@@ -63,6 +70,20 @@ jobs:
       # any migration errors.
       - name: Apply migrations against a shadow DB
         run: supabase start
+
+      - name: Export local Supabase connection details
+        run: ./scripts/ci-supabase-env.sh
+
+      # tests/rls-matrix.test.ts asserts on the RLS policies and
+      # row_permissions matrix that the migrations above just applied, so
+      # this is its natural home: it runs on every PR, right next to the SQL
+      # it validates, rather than only on main with the Playwright suite.
+      - name: RLS integration tests
+        run: npm run test:integration
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ env.API_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ env.ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ env.SERVICE_ROLE_KEY }}
 
   e2e:
     name: E2E (Playwright)
@@ -92,7 +113,7 @@ jobs:
         run: supabase start
 
       - name: Export local Supabase connection details
-        run: supabase status -o env >> "$GITHUB_ENV"
+        run: ./scripts/ci-supabase-env.sh
 
       - name: Seed the demo super admin
         run: node scripts/seed-admin.mjs

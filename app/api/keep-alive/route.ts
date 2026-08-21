@@ -4,10 +4,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 
 /**
- * Hit every 6h by two independent triggers — GitHub Actions schedule and
- * UptimeRobot (spec §12.3) — so one failing doesn't let the free-tier
- * Supabase project pause from 7 days of inactivity. Auth'd via a shared
- * secret rather than a user session: this route has no human caller.
+ * Meant to be hit every 6h (spec §12.3) so the free-tier Supabase project
+ * doesn't pause after 7 days of inactivity. Auth'd via a shared secret
+ * rather than a user session: this route has no human caller.
+ *
+ * NOTE: the GitHub Actions cron half of that was removed (it failed on
+ * every run — no APP_URL/CRON_SECRET secrets in the repo), leaving
+ * UptimeRobot as the only trigger. Re-add it once deployed. See README.
  */
 export async function GET(request: NextRequest) {
   const secret = request.headers.get("x-cron-secret") ?? request.nextUrl.searchParams.get("secret");

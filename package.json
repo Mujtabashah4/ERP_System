@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "db:types": "npx supabase gen types typescript --local > lib/supabase/database.types.ts",
     "db:seed": "node --env-file=.env.local scripts/seed-admin.mjs"

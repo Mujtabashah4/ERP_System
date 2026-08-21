@@ -2,9 +2,14 @@
 // Supabase CLI (which manages its own pg_dump internally, sidestepping any
 // local-client-vs-server version mismatch), tars, encrypts with openssl,
 // and uploads to the private db-backups Storage bucket
-// (0021_db_backups_storage.sql). Run by .github/workflows/backup.yml,
-// which also uploads the same encrypted file as a GitHub Actions artifact
-// per spec ("encrypted artifact + copy to a private Storage bucket").
+// (0021_db_backups_storage.sql).
+//
+// NOTE: the GitHub Actions cron that ran this weekly was removed (it failed
+// on every run — no SUPABASE_DB_URL/BACKUP_ENCRYPTION_KEY secrets in the
+// repo). Run manually, or wire up a scheduler, until those exist. The spec
+// also wants an "encrypted artifact + copy to a private Storage bucket";
+// the Storage half is handled below, the artifact half went with the
+// workflow. See README.
 //
 // Usage: node --env-file=.env.local scripts/backup.mjs
 // Required env: SUPABASE_DB_URL, NEXT_PUBLIC_SUPABASE_URL,
